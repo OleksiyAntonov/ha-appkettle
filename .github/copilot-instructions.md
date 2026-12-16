@@ -110,6 +110,12 @@ Use `uv` with Python 3.14.2+. `make check` must pass before you finish:
    retaining ID, source and manifest ownership validation. Library
    requirements remain in a separate versioned matrix section and their
    JSON manifest MUST retain `owner: Library`.
+   Code scanning MUST use only the CodeQL advanced setup in
+   `.github/workflows/codeql.yml`, analysing `python` and `actions` with the
+   `default` query suite on pull requests to `main`, pushes to `main`, a
+   weekly schedule and manual dispatch, uploading category
+   `/language:<language>`. Keep repository default setup disabled; never
+   enable both.
 10. **Changelog.** Until the first release is published, keep *Unreleased*
     in `CHANGELOG.md` empty and add no entries. Afterwards, add user-visible
     integration and repository changes under *Unreleased*; library changes
