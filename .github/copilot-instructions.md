@@ -102,7 +102,13 @@ Use `uv` with Python 3.14.2+. `make check` must pass before you finish:
    Apache-2.0 and be recorded in the design document.
 7. **Privacy.** Never commit real IMEIs, IP addresses or captures; use
    documentation ranges such as `192.0.2.0/24`.
-8. **Git.** Never commit, tag or push autonomously.
+8. **Git.** Never commit, tag or push autonomously. Branch flow is
+   `main` ← `dev` ← feature branches. The persistent `dev` branch MUST be
+   protected by the active `protect_dev` ruleset (rule `deletion`, target
+   `refs/heads/dev`, no bypass actors) so automatic head-branch deletion
+   after a `dev` → `main` merge never removes it; feature branches may be
+   deleted automatically. Dependabot update PRs MUST target `dev`, preserving
+   the same review and promotion flow.
 9. **Lint rules.** When adding or changing a lint/CI rule, update this file
    in the same change with the resulting permanent requirement.
    All stakeholder/requirement source tables and generated matrix tables

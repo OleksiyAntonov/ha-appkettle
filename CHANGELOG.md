@@ -19,6 +19,7 @@ and both components use independent
 
 - Run CodeQL advanced setup for Python and GitHub Actions on pull requests,
   pushes to `main` and weekly, replacing the repository default setup.
+- Target Dependabot version-update pull requests at `dev`.
 
 ## [0.1.0] - 2026-12-16
 
