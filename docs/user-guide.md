@@ -553,6 +553,12 @@ local network, but cannot control the kettle's own network traffic.
   kettle turns to Standby after about a minute.
 - **State unknown**: the kettle reported an undocumented code. Note the
   `state_code` attribute of **State** (also in diagnostics) and report it.
+- **The kettle refused to start boiling (reply `0002`)**, or the kettle
+  beeps three times and returns to Ready one to two seconds after a start:
+  check that the kettle is seated correctly and pour water out below the
+  MAX mark. On the owner's kettle both reactions occurred only with water
+  clearly above MAX and stopped after the level was lowered; the reply code
+  itself is undocumented. Error messages follow the server language.
 - Enable debug logging:
 
   ```yaml

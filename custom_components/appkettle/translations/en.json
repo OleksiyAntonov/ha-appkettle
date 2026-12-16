@@ -235,7 +235,7 @@
       "message": "The kettle is not on its base. Place it on the base and try again."
     },
     "boil_rejected": {
-      "message": "The kettle refused to start boiling (reply {reply}). Check that it is seated correctly on the base and that water is detected. The reply code has not been decoded."
+      "message": "The kettle refused to start boiling (reply {reply}). Check that it is seated correctly on the base, that water is detected and that the water level is not above the MAX mark. The reply code has not been decoded."
     },
     "entry_not_found": {
       "message": "No AppKettle entry with ID {entry_id} was found."

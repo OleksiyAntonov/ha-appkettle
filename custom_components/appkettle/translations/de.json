@@ -235,7 +235,7 @@
       "message": "Der Wasserkocher steht nicht auf dem Sockel. Stelle ihn auf den Sockel und versuche es erneut."
     },
     "boil_rejected": {
-      "message": "Der Wasserkocher hat den Kochstart abgelehnt (Antwort {reply}). Prüfe, ob er richtig auf dem Sockel sitzt und Wasser erkannt wird. Der Antwortcode ist nicht entschlüsselt."
+      "message": "Der Wasserkocher hat den Kochstart abgelehnt (Antwort {reply}). Prüfe, ob er richtig auf dem Sockel sitzt, Wasser erkannt wird und der Wasserstand nicht über der MAX-Markierung liegt. Der Antwortcode ist nicht entschlüsselt."
     },
     "entry_not_found": {
       "message": "Es wurde kein AppKettle-Eintrag mit der ID {entry_id} gefunden."

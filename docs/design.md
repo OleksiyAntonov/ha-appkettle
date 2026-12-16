@@ -415,9 +415,12 @@ The same reader continues publishing temperature while a command awaits its
 ACK. A command NACK is reported without discarding a healthy session; a
 timeout/cancellation closes it before another request can use a late ACK.
 For a boil NACK with reply data, the translated error includes the raw reply
-and advises checking that the kettle is seated correctly and water is
-detected. This troubleshooting hint does not claim that the undocumented
-reply code has a known meaning.
+and advises checking that the kettle is seated correctly, water is
+detected and the water level is not above the MAX mark. On the owner's
+kettle, starts with water clearly above MAX were refused with reply `0002`
+or stopped heating after one to two seconds without an error code. This
+troubleshooting hint does not claim that the undocumented reply code has a
+known meaning.
 
 **Historical short-session command sequence** (pre-push integration), retained
 for reference. Current integration commands reuse the persistent socket and
@@ -497,7 +500,7 @@ Exception mapping:
 | --- | --- | --- |
 | `AppKettleConnectionError`, `AppKettleTimeoutError` | `cannot_connect` | Connected off, live values cleared/unavailable, reconnect scheduled |
 | Any `AppKettleError` from `async_get_status` | not called | data `UNKNOWN_STATUS`, disconnected, warning logged once |
-| Boil `AppKettleCommandRejectedError` with reply content | not called | `HomeAssistantError` `boil_rejected` with reply hex and translated seating/water check; never retry/refresh |
+| Boil `AppKettleCommandRejectedError` with reply content | not called | `HomeAssistantError` `boil_rejected` with reply hex and translated seating/water/MAX-level check; never retry/refresh |
 | Other `AppKettleError` from a command | not called | `HomeAssistantError` `command_failed`; never retry/refresh |
 | Other `AppKettleError` | not raised (reachability only) | Discovery failure logs debug and retains identity; session failure disconnects |
 | Unexpected exception | `unknown` (logged) | propagates |
