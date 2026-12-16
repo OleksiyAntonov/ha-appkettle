@@ -182,7 +182,9 @@ def test_boil_rejection_advice_is_localized(file: str) -> None:
     # Advice only: the undecoded reply code is never presented as a known cause.
     if file.endswith("de.json"):
         assert "Sockel" in message
+        assert "MAX-Markierung" in message
         assert "nicht entschlüsselt" in message
     else:
         assert "seated correctly on the base" in message
+        assert "not above the MAX mark" in message
         assert "has not been decoded" in message

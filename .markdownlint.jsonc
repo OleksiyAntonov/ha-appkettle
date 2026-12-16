@@ -4,5 +4,7 @@
 {
   "default": true,
   // Wrap prose at 80 characters; table rows and code cannot be wrapped.
-  "MD013": { "tables": false, "code_blocks": false }
+  "MD013": { "tables": false, "code_blocks": false },
+  // Keep a Changelog repeats Added/Changed/Fixed under every release.
+  "MD024": { "siblings_only": true }
 }

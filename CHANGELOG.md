@@ -29,6 +29,9 @@ and both components use independent
 - Run CodeQL advanced setup for Python and GitHub Actions on pull requests,
   pushes to `main` and weekly, replacing the repository default setup.
 - Target Dependabot version-update pull requests at `dev`.
+- Advise checking that the water level is not above the MAX mark when the
+  kettle refuses to start boiling, and document the observed refusal and
+  short-abort behaviour with too much water in the troubleshooting guide.
 
 ## [0.1.0] - 2026-12-16
 
