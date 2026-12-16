@@ -17,6 +17,9 @@ and both components use independent
 
 ### Changed
 
+- Require an explicit network interface for manual discovery captures and
+  stop if the interface or the fixed UDP port cannot be bound.
+
 - Run CodeQL advanced setup for Python and GitHub Actions on pull requests,
   pushes to `main` and weekly, replacing the repository default setup.
 - Target Dependabot version-update pull requests at `dev`.

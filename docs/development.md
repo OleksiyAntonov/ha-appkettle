@@ -72,6 +72,14 @@ git merge --ff-only github/main
 git push github dev
 ```
 
+## Manual discovery capture
+
+The manual `scripts/capture_discovery.py` helper requires `--interface NAME`
+on Linux or macOS. Select the kettle-facing interface for either `--host`
+or `--broadcast`: replies are broadcasts in both modes. If the interface
+cannot be selected or UDP port 15103 cannot be bound, the helper exits
+without sending a probe.
+
 ## Verify requirements before release
 
 Run `make check` and review the [traceability matrix](requirements/traceability.md).

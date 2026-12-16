@@ -13,7 +13,7 @@ Identifiers (IMEI, Wi-Fi name, router details) are masked unless
 
 Example::
 
-    python3 capture_discovery.py --host 192.0.2.20 --label on-base-idle --repeat 3
+    python3 capture_discovery.py --interface eth0 --host 192.0.2.20 --label on-base-idle
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ PROBE_PREFIX = b"Probe#"
 REDACTED = "**REDACTED**"
 _MASKED_JSON_KEYS = ("AP_ssid", "devRouter")
 _KEEP_IMEI_DIGITS = 4
+_DARWIN_IP_BOUND_IF = 25  # Darwin <netinet/in.h>; not exported by Python.
 
 
 def build_probe(now: datetime) -> bytes:
@@ -98,26 +99,35 @@ def build_record(
     return record
 
 
-def _open_socket(broadcast: bool) -> tuple[socket.socket, int]:
+def _bind_to_interface(sock: socket.socket, interface: str) -> None:
+    index = socket.if_nametoindex(interface)
+    if sys.platform == "linux" and hasattr(socket, "SO_BINDTODEVICE"):
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, interface.encode() + b"\0")
+    elif sys.platform == "darwin":
+        sock.setsockopt(socket.IPPROTO_IP, _DARWIN_IP_BOUND_IF, index)
+    else:
+        raise OSError("interface-bound discovery capture is supported only on Linux and macOS")
+
+
+def _open_socket(interface: str, broadcast: bool) -> socket.socket:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    if broadcast:
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     try:
-        sock.bind(("0.0.0.0", DISCOVERY_PORT))  # noqa: S104 - replies arrive on any interface
+        _bind_to_interface(sock, interface)
+        if broadcast:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        # A unicast bind would miss broadcast replies. The kernel has already
+        # restricted this socket to the explicitly selected interface.
+        sock.bind(("0.0.0.0", DISCOVERY_PORT))  # noqa: S104
     except OSError:
-        print(  # noqa: T201
-            f"UDP {DISCOVERY_PORT} is busy (is the integration loaded?); "
-            "using an ephemeral port, replies to 15103 will be missed.",
-            file=sys.stderr,
-        )
-        sock.bind(("0.0.0.0", 0))  # noqa: S104
-    return sock, sock.getsockname()[1]
+        sock.close()
+        raise
+    return sock
 
 
 def capture(args: argparse.Namespace) -> int:
     """Send probes and print replies; return the number of replies."""
     target = args.broadcast or args.host
-    sock, local_port = _open_socket(bool(args.broadcast))
+    sock = _open_socket(args.interface, bool(args.broadcast))
     replies = 0
     try:
         for attempt in range(args.repeat):
@@ -139,7 +149,7 @@ def capture(args: argparse.Namespace) -> int:
                     payload,
                     sender,
                     label=args.label,
-                    local_port=local_port,
+                    local_port=DISCOVERY_PORT,
                     show_identifiers=args.show_identifiers,
                 )
                 print(json.dumps(record, ensure_ascii=False), flush=True)  # noqa: T201
@@ -156,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--host", help="kettle IPv4 address (unicast probe)")
     target.add_argument("--broadcast", help="broadcast address, for example 192.0.2.255")
+    parser.add_argument("--interface", required=True, help="kettle-facing interface")
     parser.add_argument("--label", required=True, help="kettle state, for example on-base-idle")
     parser.add_argument("--repeat", type=int, default=1, help="number of probes (default 1)")
     parser.add_argument("--interval", type=float, default=10, help="seconds between probes")
@@ -166,7 +177,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.repeat < 1 or args.interval < 0 or args.listen <= 0:
         parser.error("--repeat must be >= 1, --interval >= 0 and --listen > 0")
-    return 0 if capture(args) else 1
+    try:
+        return 0 if capture(args) else 1
+    except OSError as exc:
+        parser.exit(1, f"Discovery capture on {args.interface} (UDP {DISCOVERY_PORT}): {exc}\n")
 
 
 if __name__ == "__main__":
