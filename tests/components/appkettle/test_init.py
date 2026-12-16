@@ -400,6 +400,20 @@ async def test_heating_estimate(
         await hass.async_block_till_done()
         assert _state(hass, sensor) == minutes
         assert hass.states.get(sensor).attributes["estimated_seconds"] == expected
+    # Extrapolated volumes above 1700 ml up to the 2500 ml plausibility limit.
+    for raw, minutes, expected in ((1100, "4", 229), (1400, "6", 328)):
+        on_status(
+            replace(
+                STATUS,
+                state=KettleState.HEATING,
+                temperature_c=25,
+                target_temperature_c=100,
+                water_level_raw=raw,
+            )
+        )
+        await hass.async_block_till_done()
+        assert _state(hass, sensor) == minutes
+        assert hass.states.get(sensor).attributes["estimated_seconds"] == expected
     for update in (
         replace(STATUS, state=KettleState.READY, water_level_raw=800),
         replace(STATUS, state=KettleState.HEATING, temperature_c=None, water_level_raw=800),
@@ -407,7 +421,7 @@ async def test_heating_estimate(
         replace(STATUS, state=KettleState.HEATING, temperature_c=100, water_level_raw=800),
         replace(STATUS, state=KettleState.HEATING, water_level_raw=None),
         replace(STATUS, state=KettleState.HEATING, water_level_raw=400),
-        replace(STATUS, state=KettleState.HEATING, water_level_raw=1100),
+        replace(STATUS, state=KettleState.HEATING, water_level_raw=1401),
     ):
         on_status(update)
         await hass.async_block_till_done()

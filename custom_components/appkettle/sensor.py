@@ -29,7 +29,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from aioappkettle import KettleState
 from aioappkettle.const import MAX_TARGET_TEMPERATURE_C
 
-from .const import CALIBRATION_VOLUMES_ML, SEGMENT_LOCAL, SEGMENT_ROUTED
+from .const import MAX_ESTIMATE_VOLUME_ML, SEGMENT_LOCAL, SEGMENT_ROUTED
 from .coordinator import AppKettleConfigEntry, AppKettleCoordinator, AppKettleData
 from .entity import AppKettleEntity
 
@@ -63,7 +63,7 @@ def _heating_seconds(coordinator: AppKettleCoordinator, data: AppKettleData) -> 
     if (
         status.state is not KettleState.HEATING
         or volume is None
-        or not 0 < volume <= CALIBRATION_VOLUMES_ML[-1]
+        or not 0 < volume <= MAX_ESTIMATE_VOLUME_ML
         or temperature is None
         or target is None
         or not 0 <= temperature < target <= MAX_TARGET_TEMPERATURE_C
