@@ -16,26 +16,22 @@ from scripts import versioning
 
 DATE = dt.date(2026, 12, 12)
 LIBRARY = "0.1.0"
+VERSION = "0.1.0"
 
 
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Copy the version-bearing files into a temporary repository."""
-    for path in (versioning.MANIFEST_FILE, versioning.CHANGELOG):
-        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(versioning.ROOT / path, tmp_path / path)
-    # The real Unreleased section is empty before the first release.
-    changelog = tmp_path / versioning.CHANGELOG
-    changelog.write_text(
-        changelog.read_text().replace(
-            "## [Unreleased]\n", "## [Unreleased]\n\n### Added\n\n- Example change.\n", 1
-        )
+    """Copy the manifest and write a changelog for a fixed version into a temporary repository."""
+    (tmp_path / versioning.MANIFEST_FILE).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(versioning.ROOT / versioning.MANIFEST_FILE, tmp_path / versioning.MANIFEST_FILE)
+    (tmp_path / versioning.CHANGELOG).write_text(
+        "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- Example change.\n\n"
+        f"## [{VERSION}] - 2026-01-01\n\n### Added\n\n- Initial release.\n"
     )
-    # Decouple the tests from the real library pin, which changes with each release.
+    # Decouple the tests from the real versions, which change with each release.
     manifest = tmp_path / versioning.MANIFEST_FILE
-    manifest.write_text(
-        re.sub(r'"aioappkettle==[^"]*"', f'"aioappkettle=={LIBRARY}"', manifest.read_text())
-    )
+    text = re.sub(r'"aioappkettle==[^"]*"', f'"aioappkettle=={LIBRARY}"', manifest.read_text())
+    manifest.write_text(re.sub(r'"version": "[^"]*"', f'"version": "{VERSION}"', text, count=1))
     monkeypatch.setattr(versioning, "installed_library", lambda: LIBRARY)
     return tmp_path
 
