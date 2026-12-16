@@ -23,6 +23,10 @@ when the merged commit is ready to publish.
    Enable **Require branches to be up to date before merging**. Select the
    exact names from a recent run. Do not require `test-library-main`; it is
    an early warning, not a check of the shipped library pin.
+   Code scanning uses the CodeQL advanced setup in
+   `.github/workflows/codeql.yml` (Python and GitHub Actions on pushes to
+   `main`, pull requests and weekly). Keep **Settings → Code security →
+   CodeQL analysis** on advanced setup; do not also enable default setup.
 3. Under **Settings → General → Pull Requests**, enable **Automatically
    delete head branches** and allow merge commits. Temporary PR branches are
    deleted after merging; persistent branches such as `dev` must be protected

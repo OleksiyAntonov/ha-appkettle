@@ -15,6 +15,11 @@ and both components use independent
 
 ## [Unreleased]
 
+### Changed
+
+- Run CodeQL advanced setup for Python and GitHub Actions on pull requests,
+  pushes to `main` and weekly, replacing the repository default setup.
+
 ## [0.1.0] - 2026-12-16
 
 Initial Home Assistant release for AppKettle, using `aioappkettle==0.3.0`.
