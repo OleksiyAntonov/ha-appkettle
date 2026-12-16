@@ -13,11 +13,19 @@ when the merged commit is ready to publish.
 ## Set up GitHub
 
 1. Keep `main` as the default branch. Under **Settings → Rules → Rulesets**,
-   create an active branch ruleset targeting only `main`. Require a PR,
-   restrict deletion, block force pushes, and leave the bypass list empty.
+   create an active `protect_main` ruleset targeting only `refs/heads/main`.
+   Require a PR with resolved conversations, Copilot code review on push,
+   CodeQL code scanning (high or higher security alerts, errors), restrict
+   deletion, block force pushes, and leave the bypass list empty. Do not use
+   classic branch protection. Protect `refs/tags/v*` with the `Enforce v*`
+   ruleset (deletion, update and force-push blocked).
    For solo development, require zero approvals and no Code Owner review.
-   If a persistent `dev` branch is used, create a separate active ruleset
-   targeting only `dev` that restricts deletion, with no bypass actors.
+   Keep the persistent `dev` branch protected by a separate active
+   `protect_dev` ruleset targeting only `refs/heads/dev` that restricts
+   deletion, with no bypass actors; automatic head-branch deletion would
+   otherwise remove `dev` after a `dev` → `main` merge.
+   Dependabot version-update PRs target `dev`; promote them to `main` through
+   the normal `dev` → `main` pull request after review and validation.
 2. Require the GitHub Actions checks `lint`, `test`, `test (HA 2026.3.4)`,
    `test (HA 2026.10.4)`, `build`, `Build documentation`, `hassfest` and `hacs`.
    Enable **Require branches to be up to date before merging**. Select the
@@ -63,6 +71,14 @@ git fetch github
 git merge --ff-only github/main
 git push github dev
 ```
+
+## Manual discovery capture
+
+The manual `scripts/capture_discovery.py` helper requires `--interface NAME`
+on Linux or macOS. Select the kettle-facing interface for either `--host`
+or `--broadcast`: replies are broadcasts in both modes. If the interface
+cannot be selected or UDP port 15103 cannot be bound, the helper exits
+without sending a probe.
 
 ## Verify requirements before release
 

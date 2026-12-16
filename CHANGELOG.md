@@ -15,10 +15,20 @@ and both components use independent
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- Calculate the estimated heating time from the extrapolated volume above
+  1700 ml, up to a 2500 ml plausibility limit, instead of reporting unknown.
+- Require an explicit network interface for manual discovery captures and
+  stop if the interface or the fixed UDP port cannot be bound.
+
 ### Changed
 
 - Run CodeQL advanced setup for Python and GitHub Actions on pull requests,
   pushes to `main` and weekly, replacing the repository default setup.
+- Target Dependabot version-update pull requests at `dev`.
 
 ## [0.1.0] - 2026-12-16
 

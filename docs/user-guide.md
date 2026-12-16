@@ -212,6 +212,8 @@ heat loss and the kettle's thermal mass; it is not a device-reported countdown.
 When the rating is not reported, enter
 the rating from this kettle's label in **Heating estimate power**. Zero selects
 the reported rating, not a zero-watt heater. Missing inputs remain unknown.
+Above 1700 ml the estimate uses the extrapolated volume; readings above
+2500 ml are treated as implausible and leave the estimate unknown.
 **Start keeping warm** is also unavailable when the last reported temperature
 is below 60 °C or unknown, or when the kettle is in standby. This uses the
 latest status, not a fresh measurement at the instant the kettle receives

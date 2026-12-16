@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 from datetime import datetime
+import socket
+from unittest.mock import ANY, Mock, call
 
 import pytest
 
@@ -79,4 +81,56 @@ def test_binary_reply_hidden_when_masking() -> None:
 
 def test_arguments_are_validated() -> None:
     with pytest.raises(SystemExit):
-        capture_discovery.main(["--host", "192.0.2.20", "--label", "x", "--repeat", "0"])
+        capture_discovery.main(
+            ["--interface", "eth0", "--host", "192.0.2.20", "--label", "x", "--repeat", "0"]
+        )
+
+
+@pytest.mark.parametrize(("platform", "mode"), [("linux", "--host"), ("darwin", "--broadcast")])
+def test_capture_scopes_socket_before_sending(
+    monkeypatch: pytest.MonkeyPatch, platform: str, mode: str
+) -> None:
+    sock = Mock(spec=socket.socket)
+    sock.recvfrom.side_effect = [(REPLY.encode(), ("192.0.2.20", 15103)), TimeoutError]
+    monkeypatch.setattr(capture_discovery.sys, "platform", platform)
+    monkeypatch.setattr(socket, "SO_BINDTODEVICE", 25, raising=False)
+    monkeypatch.setattr(socket, "if_nametoindex", lambda _: 7)
+    monkeypatch.setattr(socket, "socket", Mock(return_value=sock))
+    target = "192.0.2.20" if mode == "--host" else "192.0.2.255"
+
+    assert capture_discovery.main(["--interface", "eth0", mode, target, "--label", "idle"]) == 0
+
+    expected = (
+        [call.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, b"eth0\0")]
+        if platform == "linux"
+        else [
+            call.setsockopt(socket.IPPROTO_IP, 25, 7),
+            call.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1),
+        ]
+    )
+    expected += [call.bind(("0.0.0.0", 15103)), call.sendto(ANY, (target, 15103))]
+    assert sock.mock_calls[: len(expected)] == expected
+    sock.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize("operation", ["setsockopt", "bind"])
+def test_capture_aborts_without_fallback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], operation: str
+) -> None:
+    sock = Mock(spec=socket.socket)
+    getattr(sock, operation).side_effect = OSError("test socket error")
+    monkeypatch.setattr(capture_discovery.sys, "platform", "darwin")
+    monkeypatch.setattr(socket, "if_nametoindex", lambda _: 7)
+    monkeypatch.setattr(socket, "socket", Mock(return_value=sock))
+
+    with pytest.raises(SystemExit) as exc:
+        capture_discovery.main(["--interface", "eth0", "--host", "192.0.2.20", "--label", "idle"])
+
+    assert exc.value.code == 1
+    assert "eth0 (UDP 15103): test socket error" in capsys.readouterr().err
+    if operation == "bind":
+        sock.bind.assert_called_once_with(("0.0.0.0", 15103))
+    else:
+        sock.bind.assert_not_called()
+    sock.sendto.assert_not_called()
+    sock.close.assert_called_once_with()

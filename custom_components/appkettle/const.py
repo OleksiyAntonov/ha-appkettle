@@ -35,6 +35,9 @@ MODEL: Final = "Wi-Fi kettle"
 # Volumes confirmed one by one during recalibration (FR-INT-016); 1700 ml is
 # the official maximum. All points are required.
 CALIBRATION_VOLUMES_ML: Final = (0, 250, 500, 750, 1000, 1250, 1500, 1700)
+# Heating estimates use extrapolated volumes above 1700 ml up to this
+# plausibility limit (FR-INT-029); larger readings are treated as invalid.
+MAX_ESTIMATE_VOLUME_ML: Final = 2500
 
 # Defaults of the local boil settings (FR-INT-018). The accepted ranges are
 # the library limits MIN/MAX_TARGET_TEMPERATURE_C and MIN/MAX_KEEP_WARM_MIN.
