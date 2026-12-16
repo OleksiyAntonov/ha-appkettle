@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bevor du den Wasserkocher hinzufügst",
+        "description": "Der Wasserkocher muss bereits mit dem WLAN verbunden sein; diese Integration kann ihn nicht koppeln. Für die erstmalige Einrichtung siehe die unabhängige [AppKettle-Revival-Anleitung zur WLAN-Kopplung]({pairing_guide_url}).\n\nDer AppKettle hat weder Authentifizierung noch Verschlüsselung: Jedes Gerät, das ihn im Netzwerk erreicht, kann ihn auslesen und steuern. Den Hersteller gibt es nicht mehr, daher erhält der Wasserkocher keine Sicherheitsupdates. Bestätige beide Aussagen, um fortzufahren.",
+        "data": {
+          "isolated_network": "Der Wasserkocher befindet sich in einem isolierten Netzwerk",
+          "accept_risks": "Ich akzeptiere die Risiken der Nutzung"
+        },
+        "data_description": {
+          "isolated_network": "Ich bestätige, dass der Wasserkocher mit einem separaten Netzwerk ohne Internetzugang verbunden ist und nur der Home-Assistant-Server ihn erreichen kann.",
+          "accept_risks": "Ich nutze diese Integration und den Wasserkocher auf eigenes Risiko und in eigener Verantwortung. Die Software wird „wie besehen“ ohne jegliche Gewährleistung bereitgestellt. Soweit gesetzlich zulässig, haften die Entwickler nicht für Schäden, die aus ihrer Nutzung entstehen. Die Fernsteuerung eines Heizgeräts kann Sach- oder Personenschäden verursachen."
+        }
+      },
+      "pick": {
+        "description": "Eine schreibgeschützte Erkennungsanfrage hat diese Wasserkocher im Netzwerksegment von Home Assistant gefunden. Wähle einen aus, um Adresse und IMEI vorauszufüllen, oder lass die Auswahl leer, um sie manuell einzugeben.",
+        "data": {
+          "kettle": "Gefundener Wasserkocher"
+        },
+        "data_description": {
+          "kettle": "Bereits konfigurierte Wasserkocher werden nicht angezeigt. Im nächsten Schritt kannst du die vorausgefüllte IP-Adresse durch einen DNS-Hostnamen ersetzen."
+        }
+      },
+      "connection": {
+        "description": "Verbinde einen AppKettle in deinem lokalen Netzwerk. Der Wasserkocher muss bereits mit deinem WLAN gekoppelt sein; diese Integration kann ihn nicht koppeln. Siehe die unabhängige [AppKettle-Revival-Anleitung zur WLAN-Kopplung]({pairing_guide_url}).",
+        "data": {
+          "host": "Host",
+          "imei": "IMEI"
+        },
+        "data_description": {
+          "host": "IPv4-Adresse oder DNS-Hostname des Wasserkochers. Vergib eine feste DHCP-Adresse. Ein Hostname wird bei jeder Verbindung aufgelöst, sodass du den Wasserkocher später in ein anderes Netzwerksegment verschieben und nur DNS anpassen kannst.",
+          "imei": "Kennung, die der Wasserkocher bei der Erkennung meldet. Sie kann nach der Einrichtung nicht geändert werden."
+        }
+      },
+      "reconfigure": {
+        "description": "Aktualisiere die Adresse des Wasserkochers. Die IMEI kann nicht geändert werden; für einen anderen Wasserkocher füge einen neuen Eintrag hinzu.",
+        "data": {
+          "host": "Host",
+          "save_unreachable": "Trotzdem speichern, wenn nicht erreichbar"
+        },
+        "data_description": {
+          "host": "IPv4-Adresse oder DNS-Hostname des Wasserkochers.",
+          "save_unreachable": "Wirkt nur, wenn der Wasserkocher nicht erreichbar ist, zum Beispiel weil er in ein anderes Netzwerksegment umzieht. Ein Gerät mit einer anderen IMEI wird nie akzeptiert; die Identität wird bei jeder Verbindung erneut geprüft."
+        }
+      }
+    },
+    "error": {
+      "acknowledgement_required": "Bestätige beide Aussagen, um fortzufahren.",
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "cannot_identify": "Das Gerät unter dieser Adresse antwortet, meldet aber keine IMEI.",
+      "invalid_host": "Gib eine gültige IPv4-Adresse oder einen DNS-Hostnamen ein.",
+      "unknown": "Unerwarteter Fehler",
+      "wrong_device": "Unter dieser Adresse antwortet ein Wasserkocher mit einer anderen IMEI."
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits konfiguriert",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Füllstandskalibrierung",
+        "description": "Für diesen Wasserkocher ist eine Kalibrierung gespeichert. Sie bleibt beim Entfernen der Integration erhalten und wird wieder verwendet, wenn derselbe Wasserkocher hinzugefügt wird.",
+        "menu_options": {
+          "calibrate": "Neu kalibrieren",
+          "reset": "Kalibrierung zurücksetzen"
+        }
+      },
+      "calibrate": {
+        "title": "Füllstand neu kalibrieren",
+        "description": "Der Wasserkocher meldet einen unkalibrierten Füllstand. Du bestätigst nacheinander {count} bekannte Mengen, von leer bis zum offiziellen Maximum von {max} ml. Home Assistant muss sich im selben Netzwerksegment wie der Wasserkocher befinden: Jeder Messwert stammt aus seiner Discovery-Antwort, die nur in seinem eigenen Segment gesendet wird. Über ein geroutetes Segment kommt kein Messwert an. Verwende kaltes Wasser, miss jede Menge genau ab, stelle den Wasserkocher auf den Sockel und warte, bis das Wasser ruhig ist, bevor du bestätigst. Während der Kalibrierung nicht kochen. Wenn du diesen Dialog schließt, bleibt die bisherige Kalibrierung erhalten. Die neue Kalibrierung wird für diesen Wasserkocher gespeichert und bleibt beim Entfernen und erneuten Hinzufügen der Integration erhalten."
+      },
+      "reset": {
+        "title": "Kalibrierung zurücksetzen",
+        "description": "Die gespeicherte Füllstandskalibrierung dieses Wasserkochers löschen? Die Wassermenge bleibt unbekannt, bis du erneut kalibrierst. Es wird kein Befehl an den Wasserkocher gesendet."
+      },
+      "empty": {
+        "title": "Punkt {step} von {count}: leer",
+        "description": "Leere den Wasserkocher vollständig, stelle ihn auf den Sockel und bestätige."
+      },
+      "fill": {
+        "title": "Punkt {step} von {count}: {volume} ml",
+        "description": "Fülle den Wasserkocher auf insgesamt genau {volume} ml, stelle ihn auf den Sockel und bestätige."
+      }
+    },
+    "error": {
+      "no_reading": "Der Wasserkocher hat keinen Füllstand gemeldet. Prüfe, ob Home Assistant seine Discovery-Antwort empfängt, und versuche es erneut.",
+      "off_base": "Der Wasserkocher steht nicht auf dem Sockel. Stelle ihn auf den Sockel und bestätige erneut.",
+      "not_increasing": "Der Messwert ist nicht höher als beim vorherigen Punkt. Prüfe die Wassermenge und bestätige erneut."
+    },
+    "abort": {
+      "not_loaded": "Der Wasserkocher muss eingerichtet und erreichbar sein, bevor er kalibriert werden kann.",
+      "routed_segment": "Die Kalibrierung ist leider gerade nicht möglich. Der Wasserkocher befindet sich in einem anderen Netzwerksegment als Home Assistant, daher erreichen seine Füllstandsmessungen Home Assistant nicht. Bitte bringe den Wasserkocher in dasselbe Netzwerksegment wie Home Assistant und versuche es erneut. Die aktuelle Kalibrierung bleibt aktiv und kann weiterhin zurückgesetzt werden."
+    }
+  },
+  "entity": {
+    "text": {
+      "kettle_name": {
+        "name": "Name des Wasserkochers",
+        "state_attributes": {
+          "cached": {
+            "name": "Gespeicherter Name"
+          }
+        }
+      }
+    },
+    "switch": {
+      "protocol_logging": {
+        "name": "Protokollaufzeichnung"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Verbunden"
+      },
+      "on_base": {
+        "name": "Auf dem Sockel"
+      }
+    },
+    "button": {
+      "boil": {
+        "name": "Kochen"
+      },
+      "stop": {
+        "name": "Stopp"
+      },
+      "keep_warm_start": {
+        "name": "Warmhalten starten"
+      },
+      "standby": {
+        "name": "Standby"
+      },
+      "reconnect": {
+        "name": "Neu verbinden"
+      }
+    },
+    "number": {
+      "boil_target_temperature": {
+        "name": "Zieltemperatur beim Kochen"
+      },
+      "boil_keep_warm": {
+        "name": "Warmhaltedauer"
+      },
+      "estimated_heater_power": {
+        "name": "Heizleistung für Zeitschätzung"
+      }
+    },
+    "sensor": {
+      "target_temperature": {
+        "name": "Zieltemperatur"
+      },
+      "volume": {
+        "name": "Wassermenge"
+      },
+      "state": {
+        "name": "Zustand",
+        "state": {
+          "standby": "Standby",
+          "ready": "Bereit",
+          "heating": "Heizt",
+          "keep_warm": "Warmhalten",
+          "off_base": "Nicht auf der Basis",
+          "needs_reseat": "Kanne neu aufsetzen"
+        },
+        "state_attributes": {
+          "state_code": {
+            "name": "Zustandscode"
+          }
+        }
+      },
+      "keep_warm_remaining": {
+        "name": "Verbleibende Warmhaltezeit"
+      },
+      "estimated_heating_time": {
+        "name": "Geschätzte verbleibende Heizzeit"
+      },
+      "water_level_raw": {
+        "name": "Rohwert Füllstand"
+      },
+      "ip_address": {
+        "name": "IP-Adresse"
+      },
+      "network_segment": {
+        "name": "Netzwerksegment",
+        "state": {
+          "local": "Wie Home Assistant",
+          "routed": "Geroutet"
+        }
+      },
+      "wifi_network": {
+        "name": "WLAN-Netzwerk"
+      },
+      "mcu_version": {
+        "name": "MCU-Firmwareversion"
+      },
+      "rated_power": {
+        "name": "Nennleistung"
+      },
+      "response_time": {
+        "name": "Antwortzeit"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_kettle_name": {
+      "message": "Verwende 1–32 UTF-8-Bytes aus druckbaren Zeichen, ohne Leerzeichen am Anfang oder Ende. Der Name wird nicht gekürzt."
+    },
+    "routed_segment_name": {
+      "message": "Der Wasserkocher kann leider gerade nicht umbenannt werden. Er befindet sich in einem anderen Netzwerksegment als Home Assistant, daher ließe sich der neue Name nicht bestätigen. Bitte benenne ihn um, während beide im selben Netzwerksegment sind. Der Wasserkocher behält seinen aktuellen Namen."
+    },
+    "protocol_logging_failed": {
+      "message": "Protokollaufzeichnung konnte nicht aktiviert werden: {error}"
+    },
+    "update_failed": {
+      "message": "Status des Wasserkochers konnte nicht gelesen werden: {error}"
+    },
+    "command_failed": {
+      "message": "Der Wasserkocher hat den Befehl nicht ausgeführt: {error}"
+    },
+    "keep_warm_duration_required": {
+      "message": "Stelle die Warmhaltedauer auf mindestens 1 Minute, bevor du Warmhalten startest."
+    },
+    "boil_in_progress": {
+      "message": "Der Wasserkocher heizt bereits."
+    },
+    "keep_warm_standby": {
+      "message": "Warmhalten kann im Standby des Wasserkochers nicht gestartet werden."
+    },
+    "keep_warm_temperature_required": {
+      "message": "Starte Warmhalten nur, wenn der Wasserkocher eine Temperatur von mindestens 60 °C meldet."
+    },
+    "boil_off_base": {
+      "message": "Der Wasserkocher steht nicht auf dem Sockel. Stelle ihn auf den Sockel und versuche es erneut."
+    },
+    "boil_rejected": {
+      "message": "Der Wasserkocher hat den Kochstart abgelehnt (Antwort {reply}). Prüfe, ob er richtig auf dem Sockel sitzt und Wasser erkannt wird. Der Antwortcode ist nicht entschlüsselt."
+    },
+    "entry_not_found": {
+      "message": "Es wurde kein AppKettle-Eintrag mit der ID {entry_id} gefunden."
+    },
+    "entry_not_loaded": {
+      "message": "Der AppKettle-Eintrag {entry_id} ist nicht geladen."
+    },
+    "reconnect_failed": {
+      "message": "Der Wasserkocher unter {host} ist nicht erreichbar. Die Integration versucht es automatisch weiter."
+    }
+  },
+  "services": {
+    "boil": {
+      "name": "Kochen",
+      "description": "Erhitzt das Wasser auf die angegebene Temperatur und hält es danach auf Wunsch warm. Nutze die Aktion nur mit Wasser im Wasserkocher und unter Aufsicht.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Wasserkocher",
+          "description": "Der Wasserkocher, der heizen soll."
+        },
+        "target_temperature": {
+          "name": "Zieltemperatur",
+          "description": "Temperatur, auf die erhitzt wird, von 40 bis 100 °C."
+        },
+        "keep_warm": {
+          "name": "Warmhalten",
+          "description": "Minuten, die das Wasser nach dem Erhitzen warm gehalten wird, von 0 bis 30; 0 schaltet das Warmhalten aus."
+        }
+      }
+    }
+  }
+}

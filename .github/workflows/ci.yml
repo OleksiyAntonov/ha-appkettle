@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Test the same locked PyPI distribution that Home Assistant installs.
+# Keep uv run from changing dependencies installed by make ci-deps.
+env:
+  UV_NO_SYNC: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: make ci-deps
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - run: make markdownlint
+      - run: uv run mypy
+      - run: uv run reuse lint
+      - run: uv run python scripts/traceability.py --check
+      - run: uv run python scripts/versioning.py check
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: make ci-deps
+      - run: uv run pytest --cov --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+
+  # Older HA releases (NFR-CMP-001): the minimum in hacs.json and the last
+  # release before the built-in Marketplace, tested with the legacy package.
+  test-ha-compat:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - homeassistant: "2026.3.4"
+            test-package: "pytest-homeassistant-custom-component==0.13.320"
+          - homeassistant: "2026.10.4"
+            test-package: "pytest-homeassistant-custom-component==0.13.375"
+    name: test (HA ${{ matrix.homeassistant }})
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: make ci-deps CI_GROUPS=--no-default-groups
+      - run: uv pip install pytest-cov "${{ matrix.test-package }}"
+      - run: >-
+          uv run python -c "import homeassistant.const as c;
+          assert c.__version__ == '${{ matrix.homeassistant }}', c.__version__"
+      - run: uv run pytest tests/components --cov --cov-report=term
+
+  # Early warning only: the integration tests against the library's main
+  # branch. Failures do not block CI or releases.
+  test-library-main:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: make ci-deps
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: OleksiyAntonov/aioappkettle
+          ref: refs/heads/main
+          path: .library-main
+          persist-credentials: false
+      - run: uv pip install ./.library-main
+      - run: uv run pytest tests/components
+
+  build:
+    needs: [lint, test, test-ha-compat]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: make zip
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dist
+          path: dist/

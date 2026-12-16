@@ -1,0 +1,87 @@
+{
+  "entity": {
+    "text": {
+      "kettle_name": {
+        "default": "mdi:kettle"
+      }
+    },
+    "button": {
+      "boil": {
+        "default": "mdi:kettle-steam"
+      },
+      "stop": {
+        "default": "mdi:stop-circle"
+      },
+      "keep_warm_start": {
+        "default": "mdi:heat-wave"
+      },
+      "standby": {
+        "default": "mdi:power-sleep"
+      },
+      "reconnect": {
+        "default": "mdi:lan-connect"
+      }
+    },
+    "number": {
+      "boil_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "boil_keep_warm": {
+        "default": "mdi:timer-sand"
+      },
+      "estimated_heater_power": {
+        "default": "mdi:flash"
+      }
+    },
+    "sensor": {
+      "target_temperature": {
+        "default": "mdi:thermometer-check"
+      },
+      "volume": {
+        "default": "mdi:cup-water"
+      },
+      "state": {
+        "default": "mdi:kettle",
+        "state": {
+          "standby": "mdi:kettle-off",
+          "heating": "mdi:kettle-steam",
+          "keep_warm": "mdi:kettle-alert",
+          "off_base": "mdi:kettle-outline",
+          "needs_reseat": "mdi:kettle-alert-outline"
+        }
+      },
+      "keep_warm_remaining": {
+        "default": "mdi:timer-sand"
+      },
+      "estimated_heating_time": {
+        "default": "mdi:timer-sand"
+      },
+      "water_level_raw": {
+        "default": "mdi:waves-arrow-up"
+      },
+      "ip_address": {
+        "default": "mdi:ip-network"
+      },
+      "wifi_network": {
+        "default": "mdi:wifi"
+      },
+      "response_time": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "binary_sensor": {
+      "on_base": {
+        "default": "mdi:kettle-outline",
+        "state": {
+          "on": "mdi:kettle",
+          "off": "mdi:kettle-off-outline"
+        }
+      }
+    }
+  },
+  "services": {
+    "boil": {
+      "service": "mdi:kettle-steam"
+    }
+  }
+}

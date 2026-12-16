@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Before you add the kettle",
+        "description": "The kettle must already be connected to Wi-Fi; this integration cannot pair it. For initial pairing, see the independent [AppKettle Revival pairing guide]({pairing_guide_url}).\n\nThe AppKettle has no authentication or encryption: any device that can reach it on the network can read and control it. Its manufacturer no longer exists, so the kettle receives no security updates. Confirm both statements to continue.",
+        "data": {
+          "isolated_network": "The kettle is in an isolated network",
+          "accept_risks": "I accept the risks of use"
+        },
+        "data_description": {
+          "isolated_network": "I confirm that the kettle is connected to a separate network without internet access and that only the Home Assistant server can reach it.",
+          "accept_risks": "I use this integration and the kettle at my own risk and responsibility. The software is provided \"as is\", without warranty of any kind. To the extent permitted by applicable law, the developers are not liable for any damage resulting from its use. Remote control of a heating appliance can cause damage to property or injury."
+        }
+      },
+      "pick": {
+        "description": "One read-only discovery probe found these kettles in the Home Assistant network segment. Select one to prefill its address and IMEI, or leave the selection empty to enter them manually.",
+        "data": {
+          "kettle": "Discovered kettle"
+        },
+        "data_description": {
+          "kettle": "Already configured kettles are not listed. You can replace the prefilled IP address with a DNS host name on the next step."
+        }
+      },
+      "connection": {
+        "description": "Connect to an AppKettle on your local network. The kettle must already be paired with your Wi-Fi; this integration cannot pair it. See the independent [AppKettle Revival pairing guide]({pairing_guide_url}).",
+        "data": {
+          "host": "Host",
+          "imei": "IMEI"
+        },
+        "data_description": {
+          "host": "IPv4 address or DNS host name of the kettle. Give it a fixed DHCP lease. A host name is resolved on every connection, so you can later move the kettle to another network segment and only update DNS.",
+          "imei": "Identifier the kettle reports during discovery. It cannot be changed after setup."
+        }
+      },
+      "reconfigure": {
+        "description": "Update the address of the kettle. The IMEI cannot be changed; to use another kettle, add a new entry.",
+        "data": {
+          "host": "Host",
+          "save_unreachable": "Save even if unreachable"
+        },
+        "data_description": {
+          "host": "IPv4 address or DNS host name of the kettle.",
+          "save_unreachable": "Only takes effect when the kettle cannot be reached, for example because it is moving to another network segment. A device with another IMEI is never accepted; the identity is checked again at every connection."
+        }
+      }
+    },
+    "error": {
+      "acknowledgement_required": "Confirm both statements to continue.",
+      "cannot_connect": "Failed to connect",
+      "cannot_identify": "The device at this address answers but does not report its IMEI.",
+      "invalid_host": "Enter a valid IPv4 address or DNS host name.",
+      "unknown": "Unexpected error",
+      "wrong_device": "A kettle with a different IMEI answers at this address."
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "reconfigure_successful": "Re-configuration was successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water-level calibration",
+        "description": "A calibration is stored for this kettle. It is kept when the integration is removed and used again when the same kettle is added.",
+        "menu_options": {
+          "calibrate": "Recalibrate",
+          "reset": "Reset calibration"
+        }
+      },
+      "calibrate": {
+        "title": "Recalibrate water level",
+        "description": "The kettle reports an uncalibrated water level. You will confirm {count} known volumes, from empty up to the official maximum of {max} ml. Home Assistant must be in the same network segment as the kettle: each reading comes from the kettle's discovery reply, which is broadcast only in its own segment. Across a routed segment no reading arrives. Use cold water, measure each amount exactly, place the kettle on its base and wait until the water is still before confirming. Do not boil during calibration. Closing this dialog keeps the previous calibration. The new calibration is stored for this kettle and survives removing and re-adding the integration."
+      },
+      "reset": {
+        "title": "Reset calibration",
+        "description": "Delete the stored water-level calibration of this kettle? The water volume stays unknown until you calibrate again. No command is sent to the kettle."
+      },
+      "empty": {
+        "title": "Point {step} of {count}: empty",
+        "description": "Empty the kettle completely, place it on its base and confirm."
+      },
+      "fill": {
+        "title": "Point {step} of {count}: {volume} ml",
+        "description": "Fill the kettle with exactly {volume} ml in total, place it on its base and confirm."
+      }
+    },
+    "error": {
+      "no_reading": "The kettle did not report a water level. Check that Home Assistant receives its discovery reply and try again.",
+      "off_base": "The kettle is not on its base. Place it on the base and confirm again.",
+      "not_increasing": "The reading is not higher than the previous point. Check the amount of water and confirm again."
+    },
+    "abort": {
+      "not_loaded": "The kettle must be set up and reachable before it can be calibrated.",
+      "routed_segment": "Recalibration is not available right now. The kettle is in a different network segment than Home Assistant, so its water-level readings cannot reach Home Assistant. Please move the kettle into the same network segment as Home Assistant and try again. Your current calibration stays in use, and you can still reset it."
+    }
+  },
+  "entity": {
+    "text": {
+      "kettle_name": {
+        "name": "Kettle name",
+        "state_attributes": {
+          "cached": {
+            "name": "Stored name"
+          }
+        }
+      }
+    },
+    "switch": {
+      "protocol_logging": {
+        "name": "Protocol logging"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      },
+      "on_base": {
+        "name": "On base"
+      }
+    },
+    "button": {
+      "boil": {
+        "name": "Boil"
+      },
+      "stop": {
+        "name": "Stop"
+      },
+      "keep_warm_start": {
+        "name": "Start keeping warm"
+      },
+      "standby": {
+        "name": "Standby"
+      },
+      "reconnect": {
+        "name": "Reconnect"
+      }
+    },
+    "number": {
+      "boil_target_temperature": {
+        "name": "Boil target temperature"
+      },
+      "boil_keep_warm": {
+        "name": "Keep warm duration"
+      },
+      "estimated_heater_power": {
+        "name": "Heating estimate power"
+      }
+    },
+    "sensor": {
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "volume": {
+        "name": "Water volume"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "standby": "Standby",
+          "ready": "Ready",
+          "heating": "Heating",
+          "keep_warm": "Keeping warm",
+          "off_base": "Off base",
+          "needs_reseat": "Re-seat kettle"
+        },
+        "state_attributes": {
+          "state_code": {
+            "name": "State code"
+          }
+        }
+      },
+      "keep_warm_remaining": {
+        "name": "Keep-warm time remaining"
+      },
+      "estimated_heating_time": {
+        "name": "Estimated heating time remaining"
+      },
+      "water_level_raw": {
+        "name": "Raw water level"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "network_segment": {
+        "name": "Network segment",
+        "state": {
+          "local": "Same as Home Assistant",
+          "routed": "Routed"
+        }
+      },
+      "wifi_network": {
+        "name": "Wi-Fi network"
+      },
+      "mcu_version": {
+        "name": "MCU firmware version"
+      },
+      "rated_power": {
+        "name": "Rated power"
+      },
+      "response_time": {
+        "name": "Response time"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_kettle_name": {
+      "message": "Use 1–32 UTF-8 bytes of printable text, without leading or trailing whitespace. The name is not truncated."
+    },
+    "routed_segment_name": {
+      "message": "The kettle cannot be renamed right now. It is in a different network segment than Home Assistant, so the new name could not be confirmed. Please rename it while both are in the same network segment. The kettle keeps its current name."
+    },
+    "protocol_logging_failed": {
+      "message": "Could not enable protocol logging: {error}"
+    },
+    "update_failed": {
+      "message": "Could not read the kettle status: {error}"
+    },
+    "command_failed": {
+      "message": "The kettle did not carry out the command: {error}"
+    },
+    "keep_warm_duration_required": {
+      "message": "Set Keep warm duration to at least 1 minute before starting keep warm."
+    },
+    "boil_in_progress": {
+      "message": "Boiling is already in progress."
+    },
+    "keep_warm_standby": {
+      "message": "Keep warm cannot be started while the kettle is in standby."
+    },
+    "keep_warm_temperature_required": {
+      "message": "Start keep warm only when the kettle reports a temperature of at least 60 °C."
+    },
+    "boil_off_base": {
+      "message": "The kettle is not on its base. Place it on the base and try again."
+    },
+    "boil_rejected": {
+      "message": "The kettle refused to start boiling (reply {reply}). Check that it is seated correctly on the base and that water is detected. The reply code has not been decoded."
+    },
+    "entry_not_found": {
+      "message": "No AppKettle entry with ID {entry_id} was found."
+    },
+    "entry_not_loaded": {
+      "message": "The AppKettle entry {entry_id} is not loaded."
+    },
+    "reconnect_failed": {
+      "message": "The kettle at {host} could not be reached. The integration keeps retrying automatically."
+    }
+  },
+  "services": {
+    "boil": {
+      "name": "Boil",
+      "description": "Heats the water to the given temperature and keeps it warm afterwards if requested. Use only with water in the kettle and under supervision.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kettle",
+          "description": "The kettle that should heat."
+        },
+        "target_temperature": {
+          "name": "Target temperature",
+          "description": "Temperature to heat to, from 40 to 100 °C."
+        },
+        "keep_warm": {
+          "name": "Keep warm",
+          "description": "Minutes to keep the water warm after heating, from 0 to 30; 0 switches keeping warm off."
+        }
+      }
+    }
+  }
+}

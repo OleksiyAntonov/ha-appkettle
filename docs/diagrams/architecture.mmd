@@ -1,0 +1,26 @@
+%% SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+%% SPDX-License-Identifier: Apache-2.0
+flowchart LR
+    subgraph HA["Home Assistant"]
+        CF["config_flow.py"]
+        CO["AppKettleCoordinator"]
+        SE["Sensor entities"]
+        CE["Buttons, numbers, boil action"]
+        DG["diagnostics.py"]
+    end
+    subgraph LIB["aioappkettle"]
+        CL["AppKettleClient"]
+        FR["frame.py"]
+        AC["across.py"]
+        DI["discovery.py"]
+    end
+    K["AppKettle kettle"]
+    CF --> CL
+    CO --> CL
+    SE --> CO
+    CE --> CO
+    DG --> CO
+    CL --> FR
+    CL --> AC
+    CL -- "TCP 6002" --> K
+    DI -- "UDP 15103 broadcast" --> K

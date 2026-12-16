@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+@media (min-width: 67.01em) {
+  .sidebar-drawer {
+    flex-shrink: 0;
+    width: 15em;
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  .content {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+}
+
+/* Furo shows the page table of contents beside the content from 82em; keep it readable next to wide tables. */
+@media (min-width: 82.01em) {
+  .toc-drawer {
+    flex-shrink: 0;
+    min-width: 110px;
+  }
+}
+
+/* Requirement IDs (docs/_ext/reqlinks.py) never wrap; linked rows are highlighted. */
+.req-id {
+  white-space: nowrap;
+}
+
+.rationale-cell {
+  min-width: 100px;
+}
+
+tr:target {
+  background-color: var(--color-highlighted-background);
+}

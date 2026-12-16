@@ -1,0 +1,30 @@
+%% SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+%% SPDX-License-Identifier: Apache-2.0
+sequenceDiagram
+    actor U as User or automation
+    participant E as Button or boil action
+    participant CO as Coordinator
+    participant C as AppKettleClient
+    participant K as Kettle
+    U->>E: Press boil or call appkettle.boil
+    E->>E: Schema range check (action, SR-008)
+    E->>CO: async_boil(target, keep_warm)
+    CO->>C: async_boil(target, keep_warm)
+    C->>C: Range check before connecting (SR-008)
+    C->>K: Connect, KeepConnect, wait for first Across frame
+    C->>K: API 36 (status)
+    alt Off base
+        C-->>CO: AppKettleCommandRejectedError
+    else On base
+        opt Not heating or keeping warm
+            C->>K: API 41 (wake)
+            K-->>C: Acknowledge C8
+        end
+        C->>K: API 39 (target, keep warm)
+        K-->>C: Acknowledge C8, or NACK raises error
+    end
+    C->>K: Close, no retry (SR-004)
+    alt Failure
+        CO-->>U: HomeAssistantError command_failed
+    end
+    CO->>CO: Request refresh

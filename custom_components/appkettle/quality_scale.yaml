@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+# SPDX-License-Identifier: Apache-2.0
+# Home Assistant integration quality scale tracking (target: platinum).
+# Keep each status in sync with the implementation and tests.
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: done
+    comment: Local push; no periodic status polling, bounded reconnect backoff.
+  brands:
+    status: todo
+    comment: Local light and dark icons are bundled; submit icon and logo to home-assistant/brands for Bronze.
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: todo
+    comment: Publish aioappkettle on PyPI from a tagged release of its own repository.
+  docs-actions: done
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup:
+    status: exempt
+    comment: Entities do not subscribe to events.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: done
+    comment: README documents the calibration wizard and protocol-logging option.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The kettle protocol has no credentials.
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: todo
+    comment: >-
+      Reply parsing exists (FR-LIB-006); replies are broadcast in the kettle's
+      subnet only, and there is no discovery flow yet.
+  discovery-update-info:
+    status: todo
+    comment: >-
+      Depends on discovery. The host of a configured entry is changed with
+      the reconfigure flow.
+  docs-data-update: done
+  docs-examples: todo
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: One config entry represents exactly one kettle.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: No user-actionable repair situations identified yet.
+  stale-devices:
+    status: exempt
+    comment: One config entry represents exactly one kettle.
+
+  # Platinum
+  async-dependency: done
+  inject-websession:
+    status: exempt
+    comment: The kettle uses raw TCP/UDP, not HTTP.
+  strict-typing: done

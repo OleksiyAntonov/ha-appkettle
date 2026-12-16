@@ -1,0 +1,27 @@
+%% SPDX-FileCopyrightText: 2026 Oleksiy Antonov
+%% SPDX-License-Identifier: Apache-2.0
+sequenceDiagram
+    participant CO as Coordinator
+    participant C as AppKettleClient
+    participant K as Kettle
+    loop Every 90 s
+        CO->>C: async_check_connection()
+        C->>K: Open and close TCP connection
+        Note over CO: Connection error raises UpdateFailed, entities unavailable
+        CO->>C: async_get_status()
+        C->>K: Connect, KeepConnect, wait for first Across frame
+        C->>K: Across API 36
+        alt Status reply
+            K-->>C: Status block
+            C-->>CO: KettleStatus
+        else Any AppKettleError
+            C-->>CO: Error, data UNKNOWN_STATUS, warning logged once
+        end
+        C->>K: Close
+        CO->>C: async_get_info()
+        C->>K: UDP probe to port 15103
+        K-->>C: Discovery reply (or none)
+        C-->>CO: KettleInfo, or error keeps last values
+        CO->>CO: Update device registry sw_version
+        CO->>CO: Volume from raw level and calibration (FR-INT-017)
+    end

@@ -1,0 +1,16 @@
+{
+  "domain": "appkettle",
+  "name": "AppKettle",
+  "categories": ["appliances_cleaning.cooking"],
+  "codeowners": ["@OleksiyAntonov"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "dependencies": ["network"],
+  "documentation": "https://github.com/OleksiyAntonov/ha-appkettle",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/OleksiyAntonov/ha-appkettle/issues",
+  "loggers": ["aioappkettle"],
+  "requirements": ["aioappkettle==0.3.0"],
+  "version": "0.1.0"
+}
