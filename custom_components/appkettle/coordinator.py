@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
+import time
 
 from homeassistant.components.network import async_get_adapters
 from homeassistant.config_entries import ConfigEntry
@@ -44,8 +45,12 @@ from .const import (
     MIN_KEEP_WARM_TEMPERATURE_C,
     SEGMENT_LOCAL,
     SEGMENT_ROUTED,
+    WATER_LIMIT_MEASURE_TIMEOUT_S,
+    WATER_LIMIT_TARGET_C,
+    WATER_LIMIT_TOLERANCE_RAW,
 )
 from .protocol_log import ProtocolJournal
+from .water_limit import StableLevelTracker
 
 type AppKettleConfigEntry = ConfigEntry[AppKettleCoordinator]
 
@@ -70,6 +75,21 @@ def _displayed_status(status: KettleStatus) -> KettleStatus:
     return status
 
 
+def _logged_fields(status: KettleStatus | None) -> tuple[object, ...] | None:
+    """Status fields whose changes are logged (FR-INT-024)."""
+    if status is None:
+        return None
+    return (
+        status.state,
+        status.state_code,
+        status.on_base,
+        status.temperature_c,
+        status.target_temperature_c,
+        status.water_level_raw,
+        status.keep_warm_remaining_min,
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class AppKettleData:
     """Everything the entities need from the current status."""
@@ -80,6 +100,9 @@ class AppKettleData:
     # From the current status or explicit refresh only; never carried over (SR-006).
     water_level_raw: int | None = None
     volume_ml: int | None = None
+    # Settled level for the boil water limit (FR-INT-031); None while measuring.
+    stable_level_raw: int | None = None
+    stable_volume_ml: int | None = None
 
 
 class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
@@ -120,6 +143,14 @@ class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
         self.boil_target_temperature_c = DEFAULT_TARGET_TEMPERATURE_C
         self.boil_keep_warm_min = DEFAULT_KEEP_WARM_MIN
         self.estimated_heater_power_w = 0
+        # Boil water limit (FR-INT-031): the switch restores the enable flag;
+        # the measured raw limit is loaded from storage, None until measured.
+        self.water_limit_enabled = True
+        self.water_limit_raw: int | None = None
+        self._level_tracker = StableLevelTracker()
+        # A retained level after startup is not a new placement; alerts wait for a lift.
+        self.placement_seen = False
+        self._clock: Callable[[], float] = time.monotonic
         self.info: KettleDeviceInfo | None = None
         self.firmware_version: str | None = None
         self.kettle_name: str | None = None
@@ -219,7 +250,102 @@ class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
                 translation_domain=DOMAIN,
                 translation_key="boil_off_base",
             )
+        self._check_water_limit(target)
         await self.async_command(lambda: self.client.async_boil(target, keep_warm))
+
+    def _check_water_limit(self, target_temperature_c: int) -> None:
+        """Refuse a full boil above the water limit or before it is known (SR-015)."""
+        if not self.boil_blocked_by_water(target_temperature_c):
+            return
+        limit = self._level_text(self.water_limit_raw)
+        stable = self.stable_level_raw
+        if stable is None:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="boil_water_unknown",
+                translation_placeholders={"limit": limit},
+            )
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="boil_water_above_limit",
+            translation_placeholders={"level": self._level_text(stable), "limit": limit},
+        )
+
+    def _level_text(self, raw: int | None) -> str:
+        """Show millilitres when calibrated, otherwise the raw level."""
+        volume = self._volume_ml(raw)
+        return f"{volume} ml" if volume is not None else str(raw)
+
+    @property
+    def stable_level_raw(self) -> int | None:
+        """Return the settled raw level, or None while unknown or measuring."""
+        return self.data.stable_level_raw if self.data is not None else None
+
+    @property
+    def stable_volume_ml(self) -> int | None:
+        """Return the calibrated settled volume, or None."""
+        return self.data.stable_volume_ml if self.data is not None else None
+
+    @property
+    def water_limit_ml(self) -> int | None:
+        """Return the calibrated volume of the measured limit, or None."""
+        return self._volume_ml(self.water_limit_raw)
+
+    @property
+    def water_above_limit(self) -> bool | None:
+        """Return whether the settled level exceeds the measured limit.
+
+        False while the limit is disabled or not measured; None while the
+        level is unknown or settling. Readings within the noise tolerance of
+        the measured level count as at the limit.
+        """
+        if not self.water_limit_enabled or self.water_limit_raw is None:
+            return False
+        stable = self.stable_level_raw
+        if stable is None:
+            return None
+        return stable > self.water_limit_raw + WATER_LIMIT_TOLERANCE_RAW
+
+    async def async_measure_water_limit(self) -> int:
+        """Wait for a settled level on the base and return it (FR-INT-031).
+
+        Raises ``ValueError`` with a flow error key when the kettle is not
+        connected, not on the base or the level does not settle in time.
+        Only pushed status is used; no command is sent to the kettle.
+        """
+        for _ in range(WATER_LIMIT_MEASURE_TIMEOUT_S + 1):
+            if not self.connected:
+                raise ValueError("not_connected")
+            if self.data.status.state in (KettleState.OFF_BASE, KettleState.NEEDS_RESEAT):
+                raise ValueError("off_base")
+            if (stable := self.stable_level_raw) is not None:
+                return stable
+            await asyncio.sleep(1)
+        raise ValueError("not_settled")
+
+    @callback
+    def async_set_water_limit(self, level_raw: int | None) -> None:
+        """Apply a measured or reset limit without reloading the entry."""
+        self.water_limit_raw = level_raw
+        self.async_update_listeners()
+
+    def _limit_applies(self, target_temperature_c: int | None) -> bool:
+        target = (
+            self.boil_target_temperature_c if target_temperature_c is None else target_temperature_c
+        )
+        return self.water_limit_enabled and target >= WATER_LIMIT_TARGET_C
+
+    def boil_blocked_by_water(self, target_temperature_c: int | None = None) -> bool:
+        """Check whether a boil to the target is refused, also while measuring."""
+        return self._limit_applies(target_temperature_c) and self.water_above_limit is not False
+
+    def boil_above_water_limit(self, target_temperature_c: int | None = None) -> bool:
+        """Check whether a boil to the target is refused for a measured volume.
+
+        The Boil button is unavailable only then; while the volume is unknown
+        a press explains why the boil is refused.
+        """
+        return self._limit_applies(target_temperature_c) and self.water_above_limit is True
 
     async def async_set_kettle_name(self, name: str) -> None:
         """Validate before connecting, then publish only verified device state."""
@@ -436,13 +562,7 @@ class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
             and fresh
         ):
             raw = fresh.water_level_raw
-        return AppKettleData(
-            status=status,
-            info=self.info,
-            response_time_ms=self._response_time_ms,
-            water_level_raw=raw,
-            volume_ml=self._volume_ml(raw),
-        )
+        return self._build_data(status, raw, self._response_time_ms)
 
     def _data(self, status: KettleStatus) -> AppKettleData:
         status = _displayed_status(status)
@@ -451,12 +571,22 @@ class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
             if status.state in (KettleState.OFF_BASE, KettleState.NEEDS_RESEAT)
             else status.water_level_raw
         )
+        return self._build_data(status, raw, self._response_time_ms if self.connected else None)
+
+    def _build_data(
+        self, status: KettleStatus, raw: int | None, response_time_ms: float | None
+    ) -> AppKettleData:
+        if status.state in (KettleState.OFF_BASE, KettleState.NEEDS_RESEAT):
+            self.placement_seen = True
+        stable = self._level_tracker.add(self._clock(), raw)
         return AppKettleData(
             status=status,
             info=self.info,
-            response_time_ms=self._response_time_ms if self.connected else None,
+            response_time_ms=response_time_ms,
             water_level_raw=raw,
             volume_ml=self._volume_ml(raw),
+            stable_level_raw=stable,
+            stable_volume_ml=self._volume_ml(stable),
         )
 
     @callback
@@ -470,8 +600,9 @@ class AppKettleCoordinator(DataUpdateCoordinator[AppKettleData]):
         self.status_ok = True
         self._retry_delay = 5
         self._identity_logged = False
-        if status != self._latest_status:
-            # Only changes: status is pushed every few seconds (FR-INT-024).
+        if _logged_fields(status) != _logged_fields(self._latest_status):
+            # Only changes: status is pushed every few seconds and the
+            # keep-warm seconds would otherwise log every push (FR-INT-024).
             LOGGER.debug(
                 "Kettle status: state %s (code %s), temperature %s, target %s, "
                 "water level raw %s, keep warm remaining %s min",

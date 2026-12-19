@@ -46,8 +46,11 @@ from aioappkettle import (
 )
 
 from .calibration_store import (
+    async_load_boil_limit,
     async_load_calibration,
+    async_remove_boil_limit,
     async_remove_calibration,
+    async_save_boil_limit,
     async_save_calibration,
 )
 from .const import (
@@ -258,12 +261,15 @@ class AppKettleConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class AppKettleOptionsFlow(OptionsFlow):
-    """Recalibrate the water level, one confirmed volume at a time (FR-INT-016).
+    """Calibrate the water level or measure the boil water limit.
 
-    Each confirmation triggers one read-only discovery probe (SR-012). Points
-    are kept in the flow until the last one is confirmed; closing the dialog
-    keeps the previous calibration. The result is stored per kettle outside
-    the entry, and an existing one can be reset (FR-INT-027).
+    Calibration takes one confirmed volume at a time (FR-INT-016); each
+    confirmation triggers one read-only discovery probe (SR-012). Points are
+    kept in the flow until the last one is confirmed; closing the dialog keeps
+    the previous calibration. The boil water limit is a separate measurement
+    of the settled level with the largest safe amount of water (FR-INT-031).
+    Both are stored per kettle outside the entry and can be reset separately
+    (FR-INT-027).
     """
 
     def __init__(self) -> None:
@@ -271,10 +277,50 @@ class AppKettleOptionsFlow(OptionsFlow):
         self._points: list[CalibrationPoint] = []
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Offer a reset only when a calibration is stored."""
-        if await async_load_calibration(self.hass, self.config_entry.data[CONF_IMEI]) is None:
-            return await self.async_step_calibrate()
-        return self.async_show_menu(step_id="init", menu_options=["calibrate", "reset"])
+        """Offer each reset only when its measurement is stored."""
+        imei = self.config_entry.data[CONF_IMEI]
+        options = ["calibrate"]
+        if await async_load_calibration(self.hass, imei) is not None:
+            options.append("reset")
+        options.append("boil_limit")
+        if await async_load_boil_limit(self.hass, imei) is not None:
+            options.append("boil_limit_reset")
+        return self.async_show_menu(step_id="init", menu_options=options)
+
+    async def async_step_boil_limit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Store the settled level of the largest safe amount of water."""
+        if self.config_entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="not_loaded")
+        coordinator = self.config_entry.runtime_data
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                level = await coordinator.async_measure_water_limit()
+            except ValueError as err:
+                if str(err) == "off_base":
+                    errors["base"] = "off_base"
+                elif str(err) == "not_connected":
+                    errors["base"] = "not_connected"
+                else:
+                    errors["base"] = "not_settled"
+            else:
+                await async_save_boil_limit(self.hass, self.config_entry.data[CONF_IMEI], level)
+                coordinator.async_set_water_limit(level)
+                return self.async_create_entry(data=dict(self.config_entry.options))
+        return self.async_show_form(step_id="boil_limit", data_schema=CONFIRM_SCHEMA, errors=errors)
+
+    async def async_step_boil_limit_reset(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Delete the measured limit after confirmation; the limit is then inactive."""
+        if user_input is None:
+            return self.async_show_form(step_id="boil_limit_reset", data_schema=CONFIRM_SCHEMA)
+        await async_remove_boil_limit(self.hass, self.config_entry.data[CONF_IMEI])
+        if self.config_entry.state is ConfigEntryState.LOADED:
+            self.config_entry.runtime_data.async_set_water_limit(None)
+        return self.async_create_entry(data=dict(self.config_entry.options))
 
     async def async_step_calibrate(
         self, user_input: dict[str, Any] | None = None

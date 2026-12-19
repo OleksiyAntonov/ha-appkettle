@@ -143,6 +143,50 @@ async def test_keep_warm_remaining_in_ready(
         assert state.attributes["reported_minutes"] == reported
 
 
+@pytest.mark.skipif(
+    not hasattr(STATUS, "keep_warm_remaining_s"), reason="needs aioappkettle with seconds"
+)
+async def test_keep_warm_remaining_seconds(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """FR-INT-004/FR-INT-024: seconds attribute; seconds-only changes are not logged."""
+    mock_config_entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "sensor", DOMAIN, f"{IMEI}_keep_warm_remaining", config_entry=mock_config_entry
+    )
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{IMEI}_keep_warm_remaining")
+    assert entity_id is not None
+    on_status, _ = mock_client.async_connect.call_args.args
+    caplog.set_level(logging.DEBUG, logger="custom_components.appkettle")
+    for kettle_state, seconds, expected in (
+        (KettleState.KEEP_WARM, 179, 179),
+        (KettleState.KEEP_WARM, 178, 178),
+        (KettleState.READY, 178, 0),
+        (KettleState.READY, None, None),
+    ):
+        caplog.clear()
+        on_status(
+            replace(
+                STATUS,
+                state=kettle_state,
+                keep_warm_remaining_min=3 if seconds else None,
+                keep_warm_remaining_s=seconds,
+            )
+        )
+        await hass.async_block_till_done()
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes["remaining_seconds"] == expected
+        if seconds == 178 and kettle_state is KettleState.KEEP_WARM:
+            assert "Kettle status" not in caplog.text
+
+
 async def test_minute_values_are_not_duration_formatted(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
@@ -579,7 +623,7 @@ async def test_on_base_unknown_without_position(
     [
         (True, timedelta(seconds=60), True),
         (False, timedelta(seconds=60), False),
-        (True, timedelta(seconds=121), None),
+        (True, timedelta(days=2), True),
         (None, timedelta(seconds=60), None),
     ],
 )
@@ -592,7 +636,7 @@ async def test_restart_seeds_recent_base_position(  # noqa: PLR0917
     age: timedelta,
     seeded: bool | None,
 ) -> None:
-    """FR-INT-030: a position saved on unload seeds the client only within 120 s."""
+    """FR-INT-030: a position saved on unload seeds the client regardless of age."""
     mock_client.async_get_status.return_value = replace(STATUS, on_base=status_on_base)
     await _setup(hass, mock_config_entry)
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)

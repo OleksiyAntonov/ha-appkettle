@@ -13,6 +13,9 @@ powered by [`aioappkettle`](https://github.com/OleksiyAntonov/aioappkettle).
 It reports temperature, water level and kettle state, and exposes controls
 for boiling and keeping warm. No cloud account is needed.
 
+For an optional Home Assistant dashboard UI, install
+[`ha-appkettle-card`](https://github.com/OleksiyAntonov/ha-appkettle-card).
+
 - [Installation](https://oleksiyantonov.github.io/ha-appkettle/user-guide.html#installation)
 - [Configuration and use](https://oleksiyantonov.github.io/ha-appkettle/user-guide.html#configuration)
 - [Network isolation and privacy](https://oleksiyantonov.github.io/ha-appkettle/user-guide.html#data-and-privacy)

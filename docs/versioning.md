@@ -99,8 +99,12 @@ its pinned library must already be there.
 3. In **Actions → Release → Run workflow**, select **Tags → vX.Y.Z** and
    start it manually. Pushing a tag does not publish anything. The workflow
    requires the latest `vX.Y.Z` tag, on `main`, matching the manifest version.
-   It checks verification, builds the site and ZIP from that commit, attaches
+   It checks verification and builds the site and ZIP from that commit.
+   Publishing then waits for maintainer approval in the `release` environment
+   (*Review deployments → Approve and deploy*). After approval it attaches
    `appkettle.zip` to the GitHub release, then deploys those docs to GitHub Pages.
+   The `release` environment has the maintainer as required reviewer, allows
+   only tags `v*`, and does not let administrators bypass it.
 4. Confirm the GitHub release has `appkettle.zip` and the site title shows
    the same `vX.Y.Z`. If the release succeeded but Pages failed, fix the
    deployment setting and re-run the failed job; do not move the tag.

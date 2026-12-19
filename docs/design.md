@@ -209,13 +209,12 @@ Standby (code 2) carries no position, and the library keeps the position only
 in memory, so a new client after a restart would otherwise drop all standby
 readings until the kettle is re-seated. `_restored_on_base` reads the stored
 state of the On base binary sensor (`RestoreEntity`) by its unique ID; HA
-saves it on stop and on entry unload. Only `on`/`off` saved at most
-`ON_BASE_RESTORE_MAX_AGE` (120 s) before setup is passed as
-`AppKettleClient(on_base=...)` (FR-LIB-004). The window is shorter than the
-about 180 s the base needs from code 0 to code 2, so a kettle lifted while HA
-was down is first reported as code 0 and corrects the seed. States kept only
-by the periodic 15-minute save (after a crash) are too old. The restored
-value seeds the client only; the sensor and all readings come from the next
+saves it on stop, on entry unload and every 15 minutes. The last `on`/`off`
+state is passed as `AppKettleClient(on_base=...)` (FR-LIB-004) regardless of
+its age: an idle kettle is rarely moved, and lifting it or re-powering the
+base reports code 0 or 1, which replaces the seed. The library keeps the
+position across reconnects for the client's lifetime. The restored value
+seeds the client only; the sensor and all readings come from the next
 status.
 
 ### 4.1a Identity at every connection
@@ -363,10 +362,12 @@ The calibration is stored per kettle in a Home Assistant `Store`
 `imei`, `points` and `updated_at`. It is loaded at setup and passed to the
 coordinator; a file for another IMEI or with invalid points is ignored with a
 warning. The integration defines no `async_remove_entry`, so the file
-survives removal of the entry. With a stored calibration the options flow
-opens with a menu (Recalibrate, Reset); Reset deletes the file without kettle
-traffic. Because the options do not change, the plain `OptionsFlow` schedules
-the reload itself.
+survives removal of the entry. The options flow opens with a menu
+(Recalibrate, Reset when a calibration is stored, Measure boil water limit,
+Reset boil water limit when one is stored); the resets delete their file
+without kettle traffic. Because the options do not change, the plain
+`OptionsFlow` schedules the reload itself after a calibration; the boil limit
+steps apply the limit to the running coordinator without a reload.
 
 `VolumeCalibration` (FR-LIB-008) interpolates linearly between neighbouring
 points, clamps below the empty point and extrapolates along the last segment
@@ -443,15 +444,19 @@ sequenceDiagram
     C->>K: API 36 (status)
     alt Off base
         C-->>CO: AppKettleCommandRejectedError
-    else On base
+    else On base or position unknown
         opt Not heating or keeping warm
             C->>K: API 41 (wake)
             K-->>C: Acknowledge C8
         end
         C->>K: API 39 (target, keep warm)
-        K-->>C: Acknowledge C8, or NACK raises error
+        K-->>C: Acknowledge C8, or NACK
+        opt NACK
+            C->>K: API 41 (wake), API 39 once more (FR-LIB-005)
+            K-->>C: Acknowledge C8, or second NACK raises error
+        end
     end
-    C->>K: Close, no retry (SR-004)
+    C->>K: Close; timeouts are never retried (SR-004)
     alt Failure
         CO-->>U: HomeAssistantError command_failed
     end
@@ -485,7 +490,7 @@ Diagram sources:
 | Command entities call the library only from an explicit action; no restore, resume or startup actions | SR-001 |
 | Library profile restricts supported requests and excludes Wi-Fi, configuration and firmware APIs | SR-002, FR-LIB-012 |
 | `async_stop` has no state precondition; the integration offers it while connected | SR-003 |
-| No retry loops in client or entities; errors surface as `HomeAssistantError` | SR-004 |
+| No retry loops in client or entities, except the library's single wake-and-retry after a rejected boil (FR-LIB-005); errors surface as `HomeAssistantError` | SR-004 |
 | Lock plus one persistent connection and reader; standalone exchanges release their socket | SR-005 |
 | Acknowledgement step before any client is created; texts claim no technical check | SR-010, SR-011 |
 | Optional status fields; lost session clears live readings and turns Connected off | SR-006, FR-INT-005 |
@@ -493,6 +498,7 @@ Diagram sources:
 | No Wi-Fi or firmware configuration APIs implemented | SR-007 |
 | Range validation (40–100 °C, 0–30 min) in the client before connecting, in the action schema and in the number limits | SR-008 |
 | Loopback-only test servers, mocked clients | SR-009 |
+| `async_boil` refuses a 100 °C target before any traffic while the boil water limit is on and measured and the settled level is more than 20 above it or not settled; Boil is unavailable only when measured above | SR-015, FR-INT-031 |
 
 Exception mapping:
 
@@ -540,7 +546,27 @@ keep_warm, unknown), `temperature_c`, `target_temperature_c`,
 The coordinator publishes `AppKettleData` with `status`, the last known API 33 `info`,
 `response_time_ms` (last TCP connection establishment time, unknown while
 disconnected) and, from the current push/read only, `water_level_raw` and
-`volume_ml`. An explicit refresh may use its own discovery reply as fallback.
+`volume_ml`, plus `stable_level_raw` and `stable_volume_ml`. An explicit
+refresh may use its own discovery reply as fallback. `_build_data` feeds every
+raw level to `StableLevelTracker` (`water_limit.py`, monotonic clock): an
+unknown level resets it; the value settles when samples cover at least 5 s
+with a spread of at most 20 (median, using the newest sample at or before the
+window start so 15 s pushes settle on the second push) and is cleared by a
+reading more than 20 away. Raw levels keep the limit independent of the
+calibration. The boil water limit switch is a local `RestoreEntity` setting
+mirrored on the coordinator (`water_limit_enabled`). The limit itself
+(`water_limit_raw`) is measured in the options flow:
+`async_measure_water_limit` polls the settled level once a second for up to
+20 s without kettle traffic and raises a flow error key; the flow stores it
+(`calibration_store.py`, `.storage/appkettle_<IMEI>_boil_limit`) and applies
+it with `async_set_water_limit` without a reload. It is loaded at setup;
+`None` keeps the limit inactive. A level counts as above the limit beyond
+`WATER_LIMIT_TOLERANCE_RAW` (20). Changes update listeners so the Boil button,
+the Boil water limit sensor and the Water above boil limit binary sensor
+follow at once (FR-INT-031, SR-015).
+`placement_seen` becomes true on the first off-base or re-seat status after
+setup; the binary sensor exposes it as `after_placement` so notifications can
+skip the retained level that settles after a restart or reload.
 The coordinator's `connected` flag is true after valid status and false on
 session loss; it is not the kettle's on-base state or independent proof of
 electrical power. The enabled diagnostic binary sensor has connectivity class,

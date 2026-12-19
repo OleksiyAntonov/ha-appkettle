@@ -14,8 +14,9 @@ when the merged commit is ready to publish.
 
 1. Keep `main` as the default branch. Under **Settings → Rules → Rulesets**,
    create an active `protect_main` ruleset targeting only `refs/heads/main`.
-   Require a PR with resolved conversations, Copilot code review on push,
-   CodeQL code scanning (high or higher security alerts, errors), restrict
+   Require a PR with resolved conversations (no automatic Copilot review;
+   request it manually when needed), CodeQL code scanning (high or higher
+   security alerts, errors), restrict
    deletion, block force pushes, and leave the bypass list empty. Do not use
    classic branch protection. Protect `refs/tags/v*` with the `Enforce v*`
    ruleset (deletion, update and force-push blocked).

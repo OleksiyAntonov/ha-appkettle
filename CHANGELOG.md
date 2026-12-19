@@ -15,6 +15,35 @@ and both components use independent
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- Boil water limit: **Configure → Measure boil water limit** records the
+  kettle's settled reading with the largest safe amount of water (separate
+  from the calibration, own reset, works without a calibration). Switch
+  **Max safe water level for boil enabled** (on by default), diagnostic sensor
+  **Boil water limit** and binary sensor **Water above boil limit**. Once
+  measured, a 100 °C boil from Home Assistant is refused while the settled
+  level (5 s, ±20) is more than 20 above the limit or unknown; lower targets
+  and keep-warm are unaffected. The kettle's own button is not blocked. The sensor's
+  `after_placement` attribute lets notifications skip the retained level
+  after a restart.
+- Keep-warm remaining sensor attribute `remaining_seconds` (requires
+  `aioappkettle` 0.4.0) so the card can show a mm:ss countdown;
+  seconds-only changes are not logged.
+
+### Changed
+
+- Require `aioappkettle` 0.4.0: one read-only status probe after 45 s of
+  push silence, then reconnect; Boil and Start keep-warm use the newest
+  pushed status instead of a separate status read.
+- Restore the last On base position after a Home Assistant restart
+  regardless of how long ago it was saved; with `aioappkettle` 0.4.0 the
+  position is also kept across reconnects, so standby keeps showing
+  temperature and volume, and Boil wakes and boils a kettle whose position is
+  unknown and retries once after the kettle rejects the boil command.
+
 ## [0.1.1] - 2026-12-16
 
 ### Fixed

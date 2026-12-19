@@ -133,5 +133,6 @@ class AppKettleNumber(AppKettleEntity, RestoreNumber):
 
     def _store(self) -> None:
         setattr(self.coordinator, self.entity_description.attribute, self._attr_native_value)
-        if self.entity_description.key == "estimated_heater_power":
+        if self.entity_description.key != "boil_keep_warm":
+            # The heating estimate and the boil water limit depend on these values.
             self.coordinator.async_update_listeners()
