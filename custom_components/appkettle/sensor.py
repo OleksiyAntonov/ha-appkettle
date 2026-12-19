@@ -81,6 +81,21 @@ def _heating_minutes(coordinator: AppKettleCoordinator, data: AppKettleData) -> 
     return ceil(seconds / 60) if seconds is not None else None
 
 
+def _keep_warm_remaining(data: AppKettleData, value: int | None) -> int | None:
+    """Show zero in ready, where the kettle may still report a stale duration."""
+    return 0 if data.status.state is KettleState.READY and value is not None else value
+
+
+def _keep_warm_attributes(_: AppKettleCoordinator, data: AppKettleData) -> dict[str, Any]:
+    """Return reported minutes and seconds for a mm:ss countdown (FR-INT-004)."""
+    # Libraries before keep_warm_remaining_s report minutes only.
+    seconds = getattr(data.status, "keep_warm_remaining_s", None)
+    return {
+        "reported_minutes": data.status.keep_warm_remaining_min,
+        "remaining_seconds": _keep_warm_remaining(data, seconds),
+    }
+
+
 # The coordinator serialises all kettle access.
 PARALLEL_UPDATES = 0
 
@@ -144,13 +159,8 @@ SENSORS: tuple[AppKettleSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        value_fn=lambda _, data: (
-            0
-            if data.status.state is KettleState.READY
-            and data.status.keep_warm_remaining_min is not None
-            else data.status.keep_warm_remaining_min
-        ),
-        attributes_fn=lambda _, data: {"reported_minutes": data.status.keep_warm_remaining_min},
+        value_fn=lambda _, data: _keep_warm_remaining(data, data.status.keep_warm_remaining_min),
+        attributes_fn=_keep_warm_attributes,
     ),
     # Uncalibrated sensor value used for recalibration (FR-INT-017).
     AppKettleSensorEntityDescription(
@@ -160,6 +170,14 @@ SENSORS: tuple[AppKettleSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda _, data: data.water_level_raw,
+    ),
+    # Measured in the options flow; raw so it does not depend on calibration (FR-INT-031).
+    AppKettleSensorEntityDescription(
+        key="boil_water_limit",
+        translation_key="boil_water_limit",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda coordinator, _: coordinator.water_limit_raw,
+        attributes_fn=lambda coordinator, _: {"volume_ml": coordinator.water_limit_ml},
     ),
     # Network and MCU diagnostics (FR-INT-015).
     AppKettleSensorEntityDescription(

@@ -52,6 +52,13 @@ STOP = "button.appkettle_1234_stop"
 RECONNECT = "button.appkettle_1234_reconnect"
 TARGET = "number.appkettle_1234_boil_target_temperature"
 KEEP_WARM = "number.appkettle_1234_keep_warm_duration"
+WATER_LIMIT_SWITCH = "switch.appkettle_1234_max_safe_water_level_for_boil_enabled"
+
+
+@pytest.fixture
+def water_limit_off(hass: HomeAssistant) -> None:
+    """Boil at 100 °C without a known volume; the limit is tested separately."""
+    mock_restore_cache_with_extra_data(hass, [(State(WATER_LIMIT_SWITCH, "off"), {})])
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -310,6 +317,7 @@ async def test_removed_keep_warm_stop_entity_is_cleaned_up(
     assert hass.states.get(STOP) is not None
 
 
+@pytest.mark.usefixtures("water_limit_off")
 async def test_boil_uses_settings_and_never_sends_on_change(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
@@ -329,6 +337,7 @@ async def test_boil_uses_settings_and_never_sends_on_change(
     mock_client.async_boil.assert_awaited_with(80, 15)
 
 
+@pytest.mark.usefixtures("water_limit_off")
 async def test_standby_does_not_block_keep_warm_after_boil(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
@@ -385,6 +394,7 @@ async def test_command_failure_raises(
     mock_client.async_stop.assert_awaited_once()
 
 
+@pytest.mark.usefixtures("water_limit_off")
 async def test_boil_rejection_has_actionable_message(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:

@@ -11,12 +11,11 @@ from homeassistant.helpers import entity_registry as er
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import async_get as async_get_restore_state
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.util import dt as dt_util
 
 from aioappkettle import AppKettleClient
 
-from .calibration_store import async_load_calibration
-from .const import CONF_IMEI, CONF_PROTOCOL_LOGGING, DOMAIN, LOGGER, ON_BASE_RESTORE_MAX_AGE
+from .calibration_store import async_load_boil_limit, async_load_calibration
+from .const import CONF_IMEI, CONF_PROTOCOL_LOGGING, DOMAIN, LOGGER
 from .coordinator import AppKettleConfigEntry, AppKettleCoordinator
 from .services import async_setup_services
 
@@ -39,11 +38,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 def _restored_on_base(hass: HomeAssistant, imei: str) -> bool | None:
-    """Return the On base state saved shortly before a restart (FR-INT-030).
+    """Return the On base state saved before a restart (FR-INT-030).
 
-    Home Assistant saves restorable states when it stops or the entry unloads;
-    ``last_seen`` is that time. An older, unavailable or unknown state is not
-    reused, so standby keeps an unknown position as before.
+    Home Assistant saves restorable states when it stops or the entry unloads.
+    The last on/off state is reused regardless of its age, because lifting the
+    kettle or re-powering the base reports a new position. An unavailable or
+    unknown state is not reused.
     """
     entity_id = er.async_get(hass).async_get_entity_id(
         Platform.BINARY_SENSOR, DOMAIN, f"{imei}_on_base"
@@ -56,7 +56,7 @@ def _restored_on_base(hass: HomeAssistant, imei: str) -> bool | None:
         stored = data.async_get_stored_state(entity_id)
     else:  # pragma: no cover - exercised by the older HA CI matrix
         stored = getattr(data, "last_states", {}).get(entity_id)
-    if stored is None or dt_util.utcnow() - stored.last_seen > ON_BASE_RESTORE_MAX_AGE:
+    if stored is None:
         return None
     return {STATE_ON: True, STATE_OFF: False}.get(stored.state.state)
 
@@ -67,6 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AppKettleConfigEntry) ->
     client = AppKettleClient(entry.data[CONF_HOST], imei, on_base=_restored_on_base(hass, imei))
     calibration = await async_load_calibration(hass, entry.data[CONF_IMEI])
     coordinator = AppKettleCoordinator(hass, entry, client, calibration)
+    coordinator.water_limit_raw = await async_load_boil_limit(hass, imei)
     if entry.options.get(CONF_PROTOCOL_LOGGING) is True:
         try:
             await coordinator.async_set_protocol_logging(True)

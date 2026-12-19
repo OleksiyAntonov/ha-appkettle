@@ -118,6 +118,9 @@ async def test_routed_segment_blocks_calibration(
     mock_client.remote_address = ROUTED
     await setup(hass, mock_config_entry)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "calibrate"}
+    )
     assert result.get("type") is FlowResultType.ABORT
     assert result.get("reason") == "routed_segment"
     mock_client.async_get_info.assert_not_awaited()

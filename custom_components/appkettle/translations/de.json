@@ -61,11 +61,13 @@
   "options": {
     "step": {
       "init": {
-        "title": "Füllstandskalibrierung",
-        "description": "Für diesen Wasserkocher ist eine Kalibrierung gespeichert. Sie bleibt beim Entfernen der Integration erhalten und wird wieder verwendet, wenn derselbe Wasserkocher hinzugefügt wird.",
+        "title": "Füllstand und Kochgrenze",
+        "description": "Kalibriere die Wassermenge oder miss die Kochgrenze. Beide werden für diesen Wasserkocher gespeichert, bleiben beim Entfernen der Integration erhalten und werden getrennt zurückgesetzt.",
         "menu_options": {
           "calibrate": "Neu kalibrieren",
-          "reset": "Kalibrierung zurücksetzen"
+          "reset": "Kalibrierung zurücksetzen",
+          "boil_limit": "Kochgrenze messen",
+          "boil_limit_reset": "Kochgrenze zurücksetzen"
         }
       },
       "calibrate": {
@@ -83,15 +85,25 @@
       "fill": {
         "title": "Punkt {step} von {count}: {volume} ml",
         "description": "Fülle den Wasserkocher auf insgesamt genau {volume} ml, stelle ihn auf den Sockel und bestätige."
+      },
+      "boil_limit": {
+        "title": "Kochgrenze messen",
+        "description": "Fülle den Wasserkocher mit genau der größten Wassermenge, die noch ohne Überkochen auf 100 °C gekocht werden darf, stelle ihn auf den Sockel und bestätige, sobald das Wasser ruhig ist. Home Assistant wartet bis zu 20 Sekunden auf einen stabilen Füllstand und speichert ihn für diesen Wasserkocher; eine Füllstandskalibrierung ist nicht nötig. Danach wird Kochen auf 100 °C aus Home Assistant abgelehnt, solange der stabile Füllstand über dieser Grenze (jenseits des Messrauschens) liegt oder noch unbekannt ist. Koche während der Messung nicht. Es wird kein Befehl an den Wasserkocher gesendet."
+      },
+      "boil_limit_reset": {
+        "title": "Kochgrenze zurücksetzen",
+        "description": "Die gemessene Kochgrenze dieses Wasserkochers löschen? Kochen auf 100 °C wird dann nicht mehr geprüft, bis du die Grenze erneut misst. Die Füllstandskalibrierung bleibt erhalten. Es wird kein Befehl an den Wasserkocher gesendet."
       }
     },
     "error": {
       "no_reading": "Der Wasserkocher hat keinen Füllstand gemeldet. Prüfe, ob Home Assistant seine Discovery-Antwort empfängt, und versuche es erneut.",
       "off_base": "Der Wasserkocher steht nicht auf dem Sockel. Stelle ihn auf den Sockel und bestätige erneut.",
-      "not_increasing": "Der Messwert ist nicht höher als beim vorherigen Punkt. Prüfe die Wassermenge und bestätige erneut."
+      "not_increasing": "Der Messwert ist nicht höher als beim vorherigen Punkt. Prüfe die Wassermenge und bestätige erneut.",
+      "not_connected": "Der Wasserkocher ist nicht verbunden. Warte, bis er seinen Status meldet, und bestätige erneut.",
+      "not_settled": "Der Füllstand hat sich nicht innerhalb von 20 Sekunden stabilisiert. Lass den Wasserkocher ruhig auf dem Sockel stehen, warte einige Sekunden und bestätige erneut."
     },
     "abort": {
-      "not_loaded": "Der Wasserkocher muss eingerichtet und erreichbar sein, bevor er kalibriert werden kann.",
+      "not_loaded": "Der Wasserkocher muss eingerichtet und erreichbar sein, bevor er kalibriert oder gemessen werden kann.",
       "routed_segment": "Die Kalibrierung ist leider gerade nicht möglich. Der Wasserkocher befindet sich in einem anderen Netzwerksegment als Home Assistant, daher erreichen seine Füllstandsmessungen Home Assistant nicht. Bitte bringe den Wasserkocher in dasselbe Netzwerksegment wie Home Assistant und versuche es erneut. Die aktuelle Kalibrierung bleibt aktiv und kann weiterhin zurückgesetzt werden."
     }
   },
@@ -109,6 +121,9 @@
     "switch": {
       "protocol_logging": {
         "name": "Protokollaufzeichnung"
+      },
+      "boil_water_limit_enabled": {
+        "name": "Max. sichere Wassermenge zum Kochen aktiv"
       }
     },
     "binary_sensor": {
@@ -117,6 +132,9 @@
       },
       "on_base": {
         "name": "Auf dem Sockel"
+      },
+      "water_above_boil_limit": {
+        "name": "Wasser über Kochgrenze"
       }
     },
     "button": {
@@ -200,6 +218,9 @@
       },
       "response_time": {
         "name": "Antwortzeit"
+      },
+      "boil_water_limit": {
+        "name": "Kochgrenze"
       }
     }
   },
@@ -245,6 +266,12 @@
     },
     "reconnect_failed": {
       "message": "Der Wasserkocher unter {host} ist nicht erreichbar. Die Integration versucht es automatisch weiter."
+    },
+    "boil_water_above_limit": {
+      "message": "Der Füllstand ({level}) liegt über der gemessenen Kochgrenze ({limit}); beim Kochen auf 100 °C könnte der Wasserkocher überkochen. Gieße etwas Wasser ab, wähle eine niedrigere Zieltemperatur oder schalte „Max. sichere Wassermenge zum Kochen aktiv“ aus."
+    },
+    "boil_water_unknown": {
+      "message": "Der Füllstand ist noch nicht bekannt, daher kann die Kochgrenze ({limit}) nicht geprüft werden. Warte einige Sekunden, während der Wasserkocher ruhig auf dem Sockel steht, und versuche es erneut, oder schalte „Max. sichere Wassermenge zum Kochen aktiv“ aus."
     }
   },
   "services": {

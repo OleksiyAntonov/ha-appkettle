@@ -67,6 +67,9 @@
       },
       "response_time": {
         "default": "mdi:timer-outline"
+      },
+      "boil_water_limit": {
+        "default": "mdi:cup-water"
       }
     },
     "binary_sensor": {
@@ -75,6 +78,20 @@
         "state": {
           "on": "mdi:kettle",
           "off": "mdi:kettle-off-outline"
+        }
+      },
+      "water_above_boil_limit": {
+        "default": "mdi:water-check",
+        "state": {
+          "on": "mdi:water-alert"
+        }
+      }
+    },
+    "switch": {
+      "boil_water_limit_enabled": {
+        "default": "mdi:water-alert",
+        "state": {
+          "off": "mdi:water-off"
         }
       }
     }

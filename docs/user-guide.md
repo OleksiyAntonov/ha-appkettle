@@ -201,6 +201,9 @@ To move the kettle into another segment, for example from Home Assistant's
 | Reconnect | Button | Diagnostic; only while disconnected, connects at once instead of waiting for the automatic retry |
 | Boil target temperature | Number (°C) | Configuration, 40–100, default 100 |
 | Keep warm duration | Number (min) | Configuration, 0–30, default 0 (off); used by Boil and Start keeping warm |
+| Max safe water level for boil enabled | Switch | Configuration, enabled, default on; see [Boil water limit](#boil-water-limit) |
+| Boil water limit | Sensor | Diagnostic, enabled; measured raw level, unknown until measured, attribute `volume_ml` when calibrated; see [Boil water limit](#boil-water-limit) |
+| Water above boil limit | Binary sensor (problem) | Enabled; on while the settled volume exceeds the limit, unknown until it settles; attributes `limit_ml`, `stable_volume_ml`, `limit_enabled`, `after_placement` |
 
 Command buttons are unavailable while **Connected** is off. The device page
 shows the IMEI as serial number, next to the firmware version.
@@ -229,8 +232,10 @@ the kettle rejected standalone start. Automatic keep-warm after heating is
 unaffected by the standby restriction. **Boil** is unavailable while the
 kettle reports heating; it is available again in keep-warm, ready or standby.
 While **State** is `off_base`, Boil shows a "not on its base" error and
-sends nothing to the kettle.
-A failed command shows an error and is not retried.
+sends nothing to the kettle. An unknown position does not block Boil; the
+kettle itself refuses to heat without a seated jug. If the kettle rejects
+the boil command, the integration wakes it and sends the boil once more.
+Any other failed command shows an error and is not retried.
 An acknowledgement confirms a reply, not necessarily a change of state:
 at 59 °C, one acknowledged start did not enter keep-warm. Check the state
 after starting.
@@ -295,6 +300,76 @@ For the published integration version, use one of the installation methods
 above. Use the development bundle only when manually verifying integration
 changes that depend on unreleased `aioappkettle` changes.
 
+### Boil water limit
+
+A full boil can make water boil over from a nearly full kettle; on the
+owner's kettle this happened at 100 °C but not at lower targets or while
+keeping warm. The limit is the kettle's own reading for the largest amount
+of water you consider safe. Measure it once, separately from the
+water-level calibration:
+
+1. Fill the kettle with exactly the largest amount that may still be boiled
+   at 100 °C without boiling over.
+2. Open **Settings → Devices & services → AppKettle → Configure** and choose
+   **Measure boil water limit**.
+3. Place the kettle on its base, wait until the water is still and confirm.
+
+Home Assistant waits up to 20 seconds for a settled level and stores it;
+nothing is sent to the kettle. If the kettle is disconnected, off its base or
+the level does not settle, the step is shown again with an explanation and the
+previous limit stays. The limit is a raw level, so it works without a
+calibration and is not changed by recalibrating; **Boil water limit** shows it
+and, when calibrated, its volume. It belongs to the kettle and is stored in
+`/config/.storage/appkettle_<IMEI>_boil_limit`. **Reset boil water limit**
+deletes it after confirmation; the calibration stays.
+
+Until a limit is measured, full boils are not checked. Once measured, while
+**Max safe water level for boil enabled** is on (the default), a boil to
+100 °C from the **Boil** button or `appkettle.boil` is refused, without
+sending anything to the kettle, when:
+
+- the settled level is more than 20 above the measured limit (the reading
+  noise when refilling the same amount); **Boil** is then unavailable while
+  the boil target is 100 °C, and
+- the level is unknown or still settling (fail-safe): off the base,
+  right after placing the kettle, while the water is moving, or while
+  disconnected. The error explains what to do.
+
+The level is settled when the readings of at least 5 seconds differ by at
+most 20; the median is used. Readings change about every second after
+placing the kettle and about every 15 seconds while heating or in standby, so
+settling can take up to two readings. Lower targets, Stop, Start keeping warm
+and Standby are never blocked. Only turning the switch off or resetting the
+limit lifts it; the action has no override.
+
+The limit only covers commands from Home Assistant. The kettle's own button
+and the vendor app can still start a full boil. It is a convenience
+safeguard, not a safety device: keep the kettle supervised.
+
+To be notified, trigger an automation on **Water above boil limit**. After
+placing the kettle the sensor changes from unknown to on, so do not require
+`from: "off"`. After a Home Assistant restart or integration reload the level
+retained by the base also settles to on; `after_placement` stays false until
+the kettle has been lifted, so the condition below avoids a repeated alert:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.kettle_water_above_boil_limit
+    not_from: unavailable
+    to: "on"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.after_placement }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Kettle: level {{ state_attr(trigger.entity_id, 'stable_level_raw') }}
+        is above the boil limit {{ state_attr(trigger.entity_id, 'limit_raw') }};
+        full boil blocked.
+```
+
 ## Actions
 
 `appkettle.boil` heats with explicit values, for example in an automation:
@@ -308,6 +383,7 @@ data:
 ```
 
 `target_temperature` is 40–100 °C; `keep_warm` is 0–30 minutes (0 = off).
+A target of 100 °C is subject to the [boil water limit](#boil-water-limit).
 Use it only with water in the kettle and under supervision.
 
 The Wi-Fi name, MCU firmware version and nominal power come from API 33 over
@@ -345,9 +421,10 @@ remains available.
 The calibration belongs to the kettle, not to the integration entry. It is
 stored in `/config/.storage/appkettle_<IMEI>` (for example
 `appkettle_000-00000-abcd`) and is part of Home Assistant backups. Removing
-and re-adding the same kettle reuses it. When a calibration exists,
-**Configure** first offers **Recalibrate** or **Reset calibration**; the reset
-deletes the file after confirmation and sends nothing to the kettle.
+and re-adding the same kettle reuses it. **Configure** opens a menu with
+**Recalibrate**, **Reset calibration** (when a calibration exists) and the
+[boil water limit](#boil-water-limit) steps; the reset deletes the file after
+confirmation and sends nothing to the kettle.
 
 While the state is **Re-seat kettle**, raw level and volume are unknown:
 the owner's kettle reported different levels before and after reseating
@@ -379,16 +456,15 @@ restart the integration therefore cannot tell from the first standby status
 where the kettle is, and readings stay unknown until it is lifted and seated
 again or starts heating.
 
-To avoid this, **On base** remembers the last position. When Home Assistant
-saved it no more than 120 seconds before the integration starts again (a
-normal restart or reload), standby continues with that position and shows
-temperature and volume from the next status. After a longer outage, a crash,
-or when **On base** was unavailable or unknown, the position is not reused.
-Temperature and volume themselves are never restored. If the kettle is
-lifted while Home Assistant is down, the base reports off base first, so the
-remembered position is corrected at once. A lost connection to the kettle is
-treated like a long outage: after reconnecting, **On base** stays unknown in
-standby until the kettle reports another state.
+To avoid this, **On base** remembers the last position, however long Home
+Assistant was down. Standby continues with that position and shows
+temperature and volume from the next status. When **On base** was
+unavailable or unknown, the position is not reused. Temperature and volume
+themselves are never restored. A lost connection to the kettle keeps the
+position too. If the kettle is lifted, the base reports off base first, so
+the remembered position is corrected; if it was lifted more than about three
+minutes before the connection returned, readings may come from an empty base
+until the kettle reports another state.
 
 Reconnection is automatic after 5, 10, 20, 40 and then at most every 60 seconds;
 receiving valid status resets that backoff. Only connection establishment and

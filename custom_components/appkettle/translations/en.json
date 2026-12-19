@@ -61,11 +61,13 @@
   "options": {
     "step": {
       "init": {
-        "title": "Water-level calibration",
-        "description": "A calibration is stored for this kettle. It is kept when the integration is removed and used again when the same kettle is added.",
+        "title": "Water level and boil limit",
+        "description": "Calibrate the water volume or measure the boil water limit. Both are stored for this kettle, kept when the integration is removed, and reset separately.",
         "menu_options": {
           "calibrate": "Recalibrate",
-          "reset": "Reset calibration"
+          "reset": "Reset calibration",
+          "boil_limit": "Measure boil water limit",
+          "boil_limit_reset": "Reset boil water limit"
         }
       },
       "calibrate": {
@@ -83,15 +85,25 @@
       "fill": {
         "title": "Point {step} of {count}: {volume} ml",
         "description": "Fill the kettle with exactly {volume} ml in total, place it on its base and confirm."
+      },
+      "boil_limit": {
+        "title": "Measure boil water limit",
+        "description": "Fill the kettle with exactly the largest amount of water that may still be boiled at 100 °C without boiling over, place it on its base and confirm while the water is still. Home Assistant waits up to 20 seconds for a settled level and stores it for this kettle; a volume calibration is not required. Afterwards a boil to 100 °C from Home Assistant is refused while the settled level is above this limit (beyond the reading noise) or not yet known. Do not boil during the measurement. No command is sent to the kettle."
+      },
+      "boil_limit_reset": {
+        "title": "Reset boil water limit",
+        "description": "Delete the measured boil water limit of this kettle? Boils to 100 °C are then no longer checked until you measure the limit again. The water-level calibration is kept. No command is sent to the kettle."
       }
     },
     "error": {
       "no_reading": "The kettle did not report a water level. Check that Home Assistant receives its discovery reply and try again.",
       "off_base": "The kettle is not on its base. Place it on the base and confirm again.",
-      "not_increasing": "The reading is not higher than the previous point. Check the amount of water and confirm again."
+      "not_increasing": "The reading is not higher than the previous point. Check the amount of water and confirm again.",
+      "not_connected": "The kettle is not connected. Wait until it reports its status and confirm again.",
+      "not_settled": "The water level did not settle within 20 seconds. Keep the kettle still on its base, wait a few seconds and confirm again."
     },
     "abort": {
-      "not_loaded": "The kettle must be set up and reachable before it can be calibrated.",
+      "not_loaded": "The kettle must be set up and reachable before it can be calibrated or measured.",
       "routed_segment": "Recalibration is not available right now. The kettle is in a different network segment than Home Assistant, so its water-level readings cannot reach Home Assistant. Please move the kettle into the same network segment as Home Assistant and try again. Your current calibration stays in use, and you can still reset it."
     }
   },
@@ -109,6 +121,9 @@
     "switch": {
       "protocol_logging": {
         "name": "Protocol logging"
+      },
+      "boil_water_limit_enabled": {
+        "name": "Max safe water level for boil enabled"
       }
     },
     "binary_sensor": {
@@ -117,6 +132,9 @@
       },
       "on_base": {
         "name": "On base"
+      },
+      "water_above_boil_limit": {
+        "name": "Water above boil limit"
       }
     },
     "button": {
@@ -200,6 +218,9 @@
       },
       "response_time": {
         "name": "Response time"
+      },
+      "boil_water_limit": {
+        "name": "Boil water limit"
       }
     }
   },
@@ -245,6 +266,12 @@
     },
     "reconnect_failed": {
       "message": "The kettle at {host} could not be reached. The integration keeps retrying automatically."
+    },
+    "boil_water_above_limit": {
+      "message": "The water level ({level}) is above the measured boil water limit ({limit}); boiling at 100 °C could make the kettle boil over. Pour out some water, choose a lower target temperature, or turn off Max safe water level for boil enabled."
+    },
+    "boil_water_unknown": {
+      "message": "The water level is not known yet, so the boil water limit ({limit}) cannot be checked. Wait a few seconds with the kettle still on its base and try again, or turn off Max safe water level for boil enabled."
     }
   },
   "services": {

@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 import logging
 from typing import Final
 
@@ -24,11 +23,6 @@ DISCOVERY_LISTEN_TIME: Final = 5.0
 SEGMENT_LOCAL: Final = "local"
 SEGMENT_ROUTED: Final = "routed"
 
-# A base position stored before a restart is reused only within this window,
-# shorter than the about 180 s after which the base reports standby following
-# removal (FR-INT-030); otherwise the kettle may have been lifted meanwhile.
-ON_BASE_RESTORE_MAX_AGE: Final = timedelta(seconds=120)
-
 MANUFACTURER: Final = "AppKettle"
 MODEL: Final = "Wi-Fi kettle"
 
@@ -44,6 +38,14 @@ MAX_ESTIMATE_VOLUME_ML: Final = 2500
 DEFAULT_TARGET_TEMPERATURE_C: Final = 100
 DEFAULT_KEEP_WARM_MIN: Final = 0
 MIN_KEEP_WARM_TEMPERATURE_C: Final = 60
+
+# Boil water limit (FR-INT-031, SR-015): a boil to at least this target is
+# refused while the settled level exceeds the measured limit by more than the
+# reading noise, or is unknown. The limit is the settled raw level measured
+# with the largest safe amount of water in the options flow.
+WATER_LIMIT_TARGET_C: Final = 100
+WATER_LIMIT_TOLERANCE_RAW: Final = 20
+WATER_LIMIT_MEASURE_TIMEOUT_S: Final = 20
 
 SERVICE_BOIL: Final = "boil"
 ATTR_CONFIG_ENTRY_ID: Final = "config_entry_id"

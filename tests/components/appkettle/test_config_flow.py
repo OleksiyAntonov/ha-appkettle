@@ -414,7 +414,7 @@ async def test_reset_calibration(
     assert mock_config_entry.runtime_data.calibration is not None
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
     assert result.get("type") is FlowResultType.MENU
-    assert result.get("menu_options") == ["calibrate", "reset"]
+    assert result.get("menu_options") == ["calibrate", "reset", "boil_limit"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "reset"}
     )
@@ -511,8 +511,14 @@ async def test_recalibration_needs_loaded_entry(
 ) -> None:
     mock_config_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
-    assert result.get("type") is FlowResultType.ABORT
-    assert result.get("reason") == "not_loaded"
+    assert result.get("menu_options") == ["calibrate", "boil_limit"]
+    for step in ("calibrate", "boil_limit"):
+        menu = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            menu["flow_id"], {"next_step_id": step}
+        )
+        assert result.get("type") is FlowResultType.ABORT
+        assert result.get("reason") == "not_loaded"
 
 
 async def test_discovery_listens_five_seconds_and_empty_result_continues_to_connection(

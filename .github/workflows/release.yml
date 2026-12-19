@@ -57,6 +57,8 @@ jobs:
   github-release:
     needs: build
     runs-on: ubuntu-latest
+    # Maintainer approval gates every publishing step.
+    environment: release
     permissions:
       contents: write
     steps:

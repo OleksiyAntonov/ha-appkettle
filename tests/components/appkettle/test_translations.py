@@ -74,6 +74,32 @@ def _string_returns(function: ast.AST) -> set[str]:
     }
 
 
+def _menu_options(cls: ast.ClassDef, menu: ast.expr) -> set[str]:
+    """Return menu option constants, also of a list built with ``append``."""
+    if isinstance(menu, ast.List):
+        return {item.value for item in menu.elts if isinstance(item, ast.Constant)}
+    assert isinstance(menu, ast.Name), ast.dump(menu)
+    options: set[str] = set()
+    for node in ast.walk(cls):
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == menu.id
+            and isinstance(node.value, ast.List)
+        ):
+            options |= _menu_options(cls, node.value)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "append"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == menu.id
+            and isinstance(node.args[0], ast.Constant)
+        ):
+            options.add(node.args[0].value)
+    return options
+
+
 def _flow_texts() -> dict[str, dict[str, Any]]:
     """Collect every step, error, abort, menu option and placeholder from the flows."""
     tree = ast.parse((COMPONENT / "config_flow.py").read_text(encoding="utf-8"))
@@ -115,10 +141,8 @@ def _flow_texts() -> dict[str, dict[str, Any]]:
                 reason = keywords["reason"]
                 assert isinstance(reason, ast.Constant)
                 texts["aborts"].add(reason.value)
-            if isinstance(menu := keywords.get("menu_options"), ast.List):
-                texts["menu"] |= {
-                    item.value for item in menu.elts if isinstance(item, ast.Constant)
-                }
+            if (menu := keywords.get("menu_options")) is not None:
+                texts["menu"] |= _menu_options(cls, menu)
             if isinstance(placeholders := keywords.get("description_placeholders"), ast.Dict):
                 step = keywords["step_id"]
                 steps = (
@@ -145,9 +169,15 @@ def test_every_flow_text_is_translated(file: str) -> None:
         "unknown",
         "wrong_device",
     }
-    assert flows["options"]["errors"] == {"no_reading", "off_base", "not_increasing"}
+    assert flows["options"]["errors"] == {
+        "no_reading",
+        "off_base",
+        "not_increasing",
+        "not_connected",
+        "not_settled",
+    }
     assert flows["options"]["aborts"] == {"not_loaded", "routed_segment"}
-    assert flows["options"]["menu"] == {"calibrate", "reset"}
+    assert flows["options"]["menu"] == {"calibrate", "reset", "boil_limit", "boil_limit_reset"}
     for section, texts in flows.items():
         strings = translations[section]
         assert texts["steps"] == set(strings["step"]), section

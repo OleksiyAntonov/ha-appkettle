@@ -101,7 +101,11 @@ class AppKettleButton(AppKettleEntity, ButtonEntity):
         if self.entity_description.only_disconnected:
             return not self.coordinator.connected
         if self.entity_description.key == "boil":
-            return super().available and not self.coordinator.boil_in_progress
+            return (
+                super().available
+                and not self.coordinator.boil_in_progress
+                and not self.coordinator.boil_above_water_limit()
+            )
         if self.entity_description.key == "keep_warm_start":
             return (
                 super().available

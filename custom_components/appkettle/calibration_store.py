@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Oleksiy Antonov
 # SPDX-License-Identifier: Apache-2.0
-"""Per-kettle water-level calibration kept outside the config entry (FR-INT-027).
+"""Per-kettle measurements kept outside the config entry (FR-INT-027, FR-INT-031).
 
-The file ``.storage/appkettle_<IMEI>`` is keyed by the kettle, not by the
-entry, so removing and re-adding the integration keeps the calibration. Only
-an explicit reset in the options flow deletes it.
+The files ``.storage/appkettle_<IMEI>`` (water-level calibration) and
+``.storage/appkettle_<IMEI>_boil_limit`` (measured boil water limit) are keyed
+by the kettle, not by the entry, so removing and re-adding the integration
+keeps them. Only an explicit reset in the options flow deletes either one.
 """
 
 from __future__ import annotations
@@ -63,3 +64,32 @@ async def async_save_calibration(
 async def async_remove_calibration(hass: HomeAssistant, imei: str) -> None:
     """Delete the kettle's calibration file."""
     await _store(hass, imei).async_remove()
+
+
+def _limit_store(hass: HomeAssistant, imei: str) -> Store[dict[str, Any]]:
+    """Keep the boil water limit apart, so neither reset affects the other."""
+    return Store(hass, STORAGE_VERSION, f"{storage_key(imei)}_boil_limit")
+
+
+async def async_load_boil_limit(hass: HomeAssistant, imei: str) -> int | None:
+    """Return the measured raw boil limit (FR-INT-031), or ``None``."""
+    data = await _limit_store(hass, imei).async_load()
+    if data is None:
+        return None
+    level = data.get("level_raw") if isinstance(data, dict) else None
+    if data.get("imei") != imei or type(level) is not int or level <= 0:
+        LOGGER.warning("Ignoring invalid boil water limit")
+        return None
+    return level
+
+
+async def async_save_boil_limit(hass: HomeAssistant, imei: str, level_raw: int) -> None:
+    """Replace the measured raw boil limit."""
+    await _limit_store(hass, imei).async_save(
+        {"imei": imei, "level_raw": level_raw, "updated_at": dt_util.utcnow().isoformat()}
+    )
+
+
+async def async_remove_boil_limit(hass: HomeAssistant, imei: str) -> None:
+    """Delete the measured boil limit; the limit is inactive afterwards."""
+    await _limit_store(hass, imei).async_remove()

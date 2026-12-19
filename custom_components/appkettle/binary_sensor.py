@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Oleksiy Antonov
 # SPDX-License-Identifier: Apache-2.0
-"""Connection diagnostic (FR-INT-020) and base position (FR-INT-030)."""
+"""Connection diagnostic (FR-INT-020), base position (FR-INT-030) and water limit (FR-INT-031)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,13 @@ async def async_setup_entry(
 ) -> None:
     """Set up the connection diagnostic and the base position sensor."""
     coordinator = entry.runtime_data
-    async_add_entities([AppKettleConnected(coordinator), AppKettleOnBase(coordinator)])
+    async_add_entities(
+        [
+            AppKettleConnected(coordinator),
+            AppKettleOnBase(coordinator),
+            AppKettleWaterAboveLimit(coordinator),
+        ]
+    )
 
 
 class AppKettleConnected(AppKettleEntity, BinarySensorEntity):
@@ -66,3 +72,39 @@ class AppKettleOnBase(AppKettleEntity, BinarySensorEntity, RestoreEntity):
     def is_on(self) -> bool | None:
         """Return whether the kettle is on its base, or None when unknown."""
         return self.coordinator.data.status.on_base
+
+
+class AppKettleWaterAboveLimit(AppKettleEntity, BinarySensorEntity):
+    """Report a settled level above the measured boil water limit.
+
+    Off while the limit is disabled or not measured; unknown while the kettle
+    is off base or the level is still settling, so each placement above the
+    limit is one off/unknown to on transition.
+    ``after_placement`` is false until this run has seen the kettle lifted:
+    after a restart the retained level also settles to on, which automations
+    should not report again.
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "water_above_boil_limit"
+
+    def __init__(self, coordinator: AppKettleCoordinator) -> None:
+        """Initialise the water limit sensor."""
+        super().__init__(coordinator, "water_above_boil_limit")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return whether the settled level exceeds the enabled limit."""
+        return self.coordinator.water_above_limit
+
+    @property
+    def extra_state_attributes(self) -> dict[str, int | bool | None]:
+        """Expose the limit and the settled level, in ml only when calibrated."""
+        return {
+            "limit_raw": self.coordinator.water_limit_raw,
+            "limit_ml": self.coordinator.water_limit_ml,
+            "stable_level_raw": self.coordinator.stable_level_raw,
+            "stable_volume_ml": self.coordinator.stable_volume_ml,
+            "limit_enabled": self.coordinator.water_limit_enabled,
+            "after_placement": self.coordinator.placement_seen,
+        }
