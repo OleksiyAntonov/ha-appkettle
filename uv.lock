@@ -36,11 +36,11 @@ wheels = [
 
 [[package]]
 name = "aioappkettle"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c7/6f/7f093ca59a11919dd81f4511fa982b5c9af8a6df9919f150d1edc7159aa4/aioappkettle-0.4.0.tar.gz", hash = "sha256:57abc776a805539c6caa298c2e1dc90c7ac74f8fd39804fb656c53afb62fd376", size = 59065, upload-time = "2026-12-19T14:45:59.894Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/36/b5bc97e9e8abbd45fa854025bb7f89ce803d409bdaf49f891194a88a314f/aioappkettle-0.4.1.tar.gz", hash = "sha256:95f6a10192630e087eef0b4d85ae82b1d296033542ed30894ca195324da94bce", size = 59651, upload-time = "2026-12-21T16:14:01.936Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c9/78/e10fd2c393e429fd1fed2ca699588c124d65510c580855c5bab5706073d9/aioappkettle-0.4.0-py3-none-any.whl", hash = "sha256:8bc6f6c2f65f9202abb4ca615873d70bfcbf9e412dd5dad0c1a1bf409cf4d6bc", size = 39092, upload-time = "2026-12-19T14:45:58.84Z" },
+    { url = "https://files.pythonhosted.org/packages/21/80/ac6e4cd229c2080a54287d657eb181cd0915d49d7444806f910bfc25dc1b/aioappkettle-0.4.1-py3-none-any.whl", hash = "sha256:44e3b5a547073621c303d355d19ecd5df63762eb80b8aa5e54e6105d3860f019", size = 39362, upload-time = "2026-12-21T16:14:00.727Z" },
 ]
 
 [[package]]
