@@ -56,6 +56,8 @@ jobs:
 
   # Older HA releases (NFR-CMP-001): the minimum in hacs.json and the last
   # release before the built-in Marketplace, tested with the legacy package.
+  # Each cell installs under that release's own package constraints, so
+  # unpinned transitive dependencies cannot drift past what HA ships.
   test-ha-compat:
     runs-on: ubuntu-latest
     strategy:
@@ -73,7 +75,9 @@ jobs:
         with:
           python-version: "3.14"
       - run: make ci-deps CI_GROUPS=--no-default-groups
-      - run: uv pip install pytest-cov "${{ matrix.test-package }}"
+      - run: >-
+          uv pip install pytest-cov "${{ matrix.test-package }}"
+          -c "https://raw.githubusercontent.com/home-assistant/core/${{ matrix.homeassistant }}/homeassistant/package_constraints.txt"
       - run: >-
           uv run python -c "import homeassistant.const as c;
           assert c.__version__ == '${{ matrix.homeassistant }}', c.__version__"

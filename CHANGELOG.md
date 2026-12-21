@@ -15,6 +15,18 @@ and both components use independent
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-21
+
+### Fixed
+
+- Require `aioappkettle` 0.4.1: an overlong kettle status frame no longer
+  marks the kettle as removed from its base after a reconnect.
+
+### Changed
+
+- CI tests older Home Assistant releases under each release's own package
+  constraints, so newer transitive dependencies cannot break the matrix.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
