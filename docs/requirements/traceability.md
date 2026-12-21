@@ -30,7 +30,7 @@ repository.
 | [Security](security.md) | 6 | 6 | 0 | 0 | 0 |
 | [Non-functional](non-functional.md) | 17 | 17 | 0 | 0 | 0 |
 | [Legal](legal.md) | 5 | 5 | 0 | 0 | 0 |
-| Library (`aioappkettle` 0.4.0) | 21 | 21 | 0 | 0 | 0 |
+| Library (`aioappkettle` 0.4.1) | 21 | 21 | 0 | 0 | 0 |
 | **Total** | **103** | **103** | **0** | **0** | **0** |
 
 ## Stakeholder needs coverage
@@ -132,7 +132,7 @@ repository.
 | NFR-SEC-005 | [Security](security.md) | — | Verified | `docs/user-guide.md` "Data and privacy" | Inspection |
 | NFR-SEC-006 | [Security](security.md) | — | Verified | `docs/user-guide.md` "Checking the network setup" | Inspection |
 
-## Library requirements (`aioappkettle` 0.4.0)
+## Library requirements (`aioappkettle` 0.4.1)
 
 Owned, designed and verified in the `aioappkettle` repository; cited from the
 requirements manifest `aioappkettle/requirements.json` of the installed library.
