@@ -15,6 +15,11 @@ and both components use independent
 
 ## [Unreleased]
 
+### Changed
+
+- Build and release with belaypin 0.3.0; `make audit` checks the GitHub
+  repository settings read-only. The integration itself is unchanged.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added
