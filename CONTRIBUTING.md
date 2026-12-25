@@ -55,8 +55,9 @@ Home Assistant. CI never builds this bundle; never publish it as a release.
   (`FR-LIB`, `NFR-PERF-002`) are changed in the library repository; here they
   are only cited by ID. Then run
   `make traceability` to regenerate the
-  [traceability matrix](docs/requirements/traceability.md); never edit it
-  by hand. `make check` and CI fail when it is stale.
+  [traceability matrix](docs/requirements/traceability.md) and the exported
+  requirements manifest; never edit them by hand. `make check` and CI fail
+  when they are stale.
 - **Home Assistant rules:** follow the Home Assistant developer documentation
   and keep `custom_components/appkettle/quality_scale.yaml` accurate.
 - **Safety:** read the safety requirements (SR-*) first. Never send commands

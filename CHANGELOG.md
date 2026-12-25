@@ -15,6 +15,18 @@ and both components use independent
 
 ## [Unreleased]
 
+### Added
+
+- `make traceability` exports the stakeholder needs and requirements as
+  `docs/requirements/requirements.json`, so the library and companion
+  repositories can verify their citations.
+
+### Changed
+
+- Requirements traceability and versioning use
+  [belaypin](https://github.com/OleksiyAntonov/belaypin) 0.1.2 from PyPI
+  instead of repository scripts; the `make` targets are unchanged.
+
 ## [0.2.1] - 2026-12-21
 
 ### Fixed

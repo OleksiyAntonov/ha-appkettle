@@ -91,7 +91,7 @@ anonymized outcomes in the repository: no timestamps, device names,
 addresses, network details or raw captures. Automated tests must not contact a
 real kettle, and a replica or mock cannot replace outstanding live checks.
 
-Before tagging, `uv run python scripts/traceability.py --require-verified`
+Before tagging, `uv run belaypin trace --require-verified`
 must pass. It checks both the integration requirement tables and the manifest
 shipped by the pinned library, without rewriting the matrix. Missing evidence
 or partially implemented requirements block release. Change statuses only

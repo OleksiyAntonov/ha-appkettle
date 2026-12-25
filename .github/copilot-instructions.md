@@ -14,6 +14,7 @@ Local-only Home Assistant integration for the AppKettle Wi-Fi kettle.
 | `aioappkettle` (separate repository) | Device library (all network I/O), its requirements manifest, tests and PyPI release. |
 | `custom_components/appkettle/` | Home Assistant integration (no direct I/O). |
 | `tests/components/appkettle/`, `tests/scripts/` | Integration and tooling tests. |
+| `pyproject.toml` `[tool.belaypin]` | Traceability and versioning configuration for [belaypin](https://github.com/OleksiyAntonov/belaypin) (PyPI, pinned in `pyproject.toml`). |
 | `docs/requirements/` | Requirements, one document per type (overview in `index.md`). |
 | `docs/design.md`, `docs/diagrams/` | Architecture and detailed design. |
 | `docs/conf.py`, `docs/index.md` | Sphinx documentation site (MyST Markdown). |
@@ -72,14 +73,18 @@ Use `uv` with Python 3.14.2+. `make check` must pass before you finish:
    Library requirements (`FR-LIB-*`, `NFR-PERF-002`) are defined only in the
    library repository and shipped as `aioappkettle/requirements.json`
    (schema 1, owner `Library`, sources citing existing `STK` IDs); never
-   redefine them here. The traceability generator reads that manifest from
-   the installed library (or `--library-manifest PATH`), fails on invalid
+   redefine them here. `belaypin trace` reads that manifest from
+   the installed library (or `--manifest aioappkettle=PATH`), fails on invalid
    manifests, locally defined library IDs, unknown requirement references and
    unrefined needs, and lists the library requirements with the library
    version in a final matrix section. Trace rows citing library tests use
    the form ``aioappkettle `tests/…::…` ``.
    `docs/requirements/traceability.md` is generated: never edit it; run
    `make traceability` and commit the result (`make check` fails on drift).
+   The same command writes `docs/requirements/requirements.json` (package
+   `ha-appkettle`, owner `Integration`, with stakeholder needs), which the
+   library and companion repositories import as pinned snapshots; never
+   edit it by hand.
    Release MUST also run `--require-verified`: every integration and pinned
    library requirement MUST be exactly `Verified`, with evidence reviewed
    before tagging. Keep verification and stale-output checks read-only.

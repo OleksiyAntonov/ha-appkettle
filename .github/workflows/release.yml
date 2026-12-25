@@ -39,8 +39,8 @@ jobs:
           python-version: "3.14"
       - name: Install dependencies and the pinned library from PyPI
         run: make ci-deps
-      - run: uv run python scripts/versioning.py check
-      - run: uv run python scripts/traceability.py --require-verified
+      - run: uv run belaypin version check
+      - run: uv run belaypin trace --require-verified
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
