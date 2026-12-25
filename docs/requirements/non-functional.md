@@ -63,7 +63,7 @@ owned and verified by the
 | --- | --- | --- | --- | --- |
 | NFR-DOC-001 | The README shall summarize the integration and link to the published user guide covering installation, configuration, entities, data updates, limitations, troubleshooting and removal. | High | I | Verified |
 | NFR-DOC-002 | The documentation site shall contain the user guide, requirements and design without duplicating the library API documentation. The build shall treat warnings as errors. Only the manually dispatched Release workflow shall publish the site to GitHub Pages, from the same tag on `main` as the integration ZIP, showing that tag's version. | Medium | I, T | Verified |
-| NFR-DOC-003 | A traceability matrix (stakeholder need → requirement → owner → design element → verification, with a status summary) shall be generated from the requirement documents and the requirements manifest of the installed library; generation shall fail on missing/invalid ownership, untraced requirements, unknown or unrefined stakeholder needs, unknown library requirement references and an invalid manifest, and CI shall fail when the committed matrix is stale. | Medium | T | Verified |
+| NFR-DOC-003 | A traceability matrix (stakeholder need → requirement → owner → design element → verification, with a status summary) shall be generated from the requirement documents and the requirements manifest of the installed library; generation shall fail on missing/invalid ownership, untraced requirements, unknown or unrefined stakeholder needs, unknown library requirement references and an invalid manifest, and CI shall fail when the committed matrix is stale. The stakeholder needs and integration requirements shall be exported as the requirements manifest `docs/requirements/requirements.json` for companion repositories, and CI shall fail when it is stale. | Medium | T | Verified |
 | NFR-DOC-004 | The user guide shall document the network requirements: every port with protocol and direction (TCP 6002 HA → kettle with return traffic; UDP 15103 probe with broadcast reply in the kettle's subnet), which functions work across routed segments and which need the same segment or a broadcast relay, the Network segment states and the behaviour of each, and a procedure for moving the kettle to another segment without opening traffic from the kettle's segment or to the internet. | Medium | I | Verified |
 
 ## Traceability
@@ -75,7 +75,7 @@ owned and verified by the
 | NFR-MNT-001 | `ci.yml` | CI `lint` job, `make check` |
 | NFR-MNT-002 | `ci.yml`, coverage threshold in `pyproject.toml` | `make check`, HA compatibility runs (see Design, Verification strategy) |
 | NFR-MNT-003 | Layered architecture | Inspection |
-| NFR-MNT-004 | `scripts/versioning.py`, Makefile `version-*` | `tests/scripts/test_versioning.py`, `make version-check`, CI |
+| NFR-MNT-004 | `belaypin version` (`pyproject.toml`), Makefile `version-*` | `make version-check`, CI |
 | NFR-CMP-001 | `hacs.json`, `tests/ha_common.py`, schema fallback in `config_flow.py` | `ci.yml` jobs `test` and `test-ha-compat` |
 | NFR-CMP-002..003 | `manifest.json`, `hacs.json`, `quality_scale.yaml`, `validate.yml` | CI |
 | NFR-CMP-004 | `manifest.json` `categories`/`connectivity`, `hacs.json`, light/dark icons in `brand/` | `test_brand.py`, `validate.yml` HACS action |
@@ -84,5 +84,5 @@ owned and verified by the
 | NFR-I18N-002 | `translations/de.json` | Inspection |
 | NFR-DOC-001 | `README.md`, `docs/user-guide.md` | Inspection |
 | NFR-DOC-002 | `docs/conf.py`, `docs.yml`, `release.yml` | `make docs`, CI |
-| NFR-DOC-003 | `scripts/traceability.py`, `traceability.md` | `tests/scripts/test_traceability.py` |
+| NFR-DOC-003 | `belaypin trace` (`pyproject.toml`), `traceability.md`, `requirements.json` | `make traceability-check`, CI |
 | NFR-DOC-004 | `docs/user-guide.md` (Configuration → Network requirements) | Inspection |

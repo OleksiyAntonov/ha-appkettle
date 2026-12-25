@@ -20,6 +20,9 @@ type. Each requirement has a stable ID and is traced to design elements and
 verification in the Traceability section of its own document. The
 [traceability matrix](traceability.md) is generated from these sections
 and shows stakeholder coverage and the status of every requirement.
+The same command exports the stakeholder needs and integration requirements
+as the manifest `requirements.json`, which the library and companion
+repositories cite through pinned snapshots.
 
 ## Documents
 
@@ -101,9 +104,9 @@ component-level library requirements belong to the library.
 [`aioappkettle`](https://github.com/OleksiyAntonov/aioappkettle) repository,
 which ships them as the requirements manifest `aioappkettle/requirements.json`.
 All requirements in this repository are integration-owned. The traceability
-generator validates ownership, reads the manifest of the installed (pinned)
-library, checks references to library requirements and displays both in the
-matrix.
+generator ([belaypin](https://github.com/OleksiyAntonov/belaypin))
+validates ownership, reads the manifest of the installed (pinned) library,
+checks references to library requirements and displays both in the matrix.
 
 | Responsibility | Library requirements | System or integration requirements |
 | --- | --- | --- |

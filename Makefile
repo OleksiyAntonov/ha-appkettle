@@ -51,24 +51,24 @@ reuse: ## Check SPDX license headers (REUSE)
 test: ## Run tests with coverage
 	$(UV) run pytest --cov --cov-report=term
 
-traceability: ## Regenerate docs/requirements/traceability.md
-	$(UV) run python scripts/traceability.py
+traceability: ## Regenerate the traceability matrix and the requirements manifest
+	$(UV) run belaypin trace
 
 traceability-check: ## Fail if the traceability matrix is stale or inconsistent
-	$(UV) run python scripts/traceability.py --check
+	$(UV) run belaypin trace --check
 
 version-show: ## Show the integration version and the pinned and installed library versions
-	$(UV) run python scripts/versioning.py show
+	$(UV) run belaypin version show
 
 version-check: ## Fail on an invalid version, a library pin other than the installed library or a stale changelog
-	$(UV) run python scripts/versioning.py check
+	$(UV) run belaypin version check
 
 version-pin: ## Pin the installed aioappkettle version in manifest.json
-	$(UV) run python scripts/versioning.py pin
+	$(UV) run belaypin version pin
 
 version-bump: ## Bump the integration version: PART=major|minor|patch
 	@test -n "$(PART)" || { echo "usage: make version-bump PART=major|minor|patch"; exit 2; }
-	$(UV) run python scripts/versioning.py bump $(PART)
+	$(UV) run belaypin version bump $(PART)
 
 version-integration-major: ## Bump the integration MAJOR version (breaking change)
 	@$(MAKE) --no-print-directory version-bump PART=major

@@ -84,7 +84,7 @@ validation and GitHub Pages setup. The integration does not publish to PyPI;
 its pinned library must already be there.
 
 1. Prepare the version and changelog in `dev`. Run `make check` and
-   `uv run python scripts/traceability.py --require-verified`, then merge the
+   `uv run belaypin trace --require-verified`, then merge the
    release candidate by PR and wait for checks on `main`.
 2. Fetch the GitHub remote. Verify the integration version with
    `make version-show`, then tag the checked `main` commit. The following
