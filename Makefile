@@ -5,13 +5,14 @@ UV ?= uv
 PY ?= 3.14
 # Same rule engine (markdownlint 0.42.2) as the VS Code markdownlint extension.
 MARKDOWNLINT ?= npx --yes markdownlint-cli2@0.24.2
+CSPELL ?= npx --yes -p cspell@10.7.0 -p @cspell/dict-de-de@4.1.5 cspell
 AIOAPPKETTLE_LOCAL ?= ../ws.558
 MANIFEST := custom_components/appkettle/manifest.json
 # Library version pinned in manifest.json (aioappkettle==X.Y.Z).
 AIOAPPKETTLE_PIN := $(shell grep -o '"aioappkettle==[^"]*"' $(MANIFEST) | tr -d '"' | cut -d= -f3)
 CI_GROUPS ?= --all-groups
 
-.PHONY: help setup markdownlint ci-deps lint format typecheck reuse test traceability traceability-check docs docs-serve check zip dev-bundle clean \
+.PHONY: help setup markdownlint spell ci-deps lint format typecheck reuse test build traceability traceability-check docs docs-serve check dev-bundle clean \
 	version-show version-check version-pin version-bump \
 	version-integration-major version-integration-minor version-integration-patch
 
@@ -38,6 +39,9 @@ lint: ## Run ruff lint and format checks
 markdownlint: ## Lint all Markdown files (needs Node.js)
 	$(MARKDOWNLINT)
 
+spell: ## Check spelling in every tracked text file (needs Node.js)
+	$(CSPELL) --no-progress --dot --gitignore "**"
+
 format: ## Apply ruff fixes and formatting
 	$(UV) run ruff check --fix .
 	$(UV) run ruff format .
@@ -49,7 +53,7 @@ reuse: ## Check SPDX license headers (REUSE)
 	$(UV) run reuse lint
 
 test: ## Run tests with coverage
-	$(UV) run pytest --cov --cov-report=term
+	$(UV) run pytest --cov --cov-report=term --cov-report=xml
 
 traceability: ## Regenerate the traceability matrix and the requirements manifest
 	$(UV) run belaypin trace
@@ -85,10 +89,11 @@ docs: ## Build the documentation site (warnings are errors)
 docs-serve: ## Serve the documentation with live reload on http://127.0.0.1:8000
 	$(UV) run sphinx-autobuild docs docs/_build/html
 
-check: lint markdownlint typecheck reuse test traceability-check version-check docs ## Run every local quality gate
+check: lint markdownlint spell typecheck reuse test traceability-check version-check build docs ## Run every local quality gate
 
-zip: ## Package the integration as dist/appkettle.zip for HACS releases
+build: ## Package the integration as dist/appkettle.zip for HACS releases
 	mkdir -p dist
+	rm -f dist/appkettle.zip
 	cd custom_components/appkettle && zip -qr ../../dist/appkettle.zip . -x '__pycache__/*'
 
 dev-bundle: ## Build dist/appkettle-dev.zip (integration with embedded library) for manual HA tests

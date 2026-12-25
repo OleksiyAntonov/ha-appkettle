@@ -27,11 +27,17 @@ when the merged commit is ready to publish.
    otherwise remove `dev` after a `dev` → `main` merge.
    Dependabot version-update PRs target `dev`; promote them to `main` through
    the normal `dev` → `main` pull request after review and validation.
-2. Require the GitHub Actions checks `lint`, `test`, `test (HA 2026.3.4)`,
-   `test (HA 2026.10.4)`, `build`, `Build documentation`, `hassfest` and `hacs`.
-   Enable **Require branches to be up to date before merging**. Select the
-   exact names from a recent run. Do not require `test-library-main`; it is
-   an early warning, not a check of the shipped library pin.
+2. Require the GitHub Actions checks `ci / lint`,
+   `ci / test (ubuntu-latest)`, `ci / build`, `ci / Build documentation`,
+   `test (HA 2026.3.4)`, `test (HA 2026.10.4)`, `validate / hassfest` and
+   `validate / hacs`. The `ci /` and `validate /` jobs come from the reusable
+   workflows of [belaypin](https://github.com/OleksiyAntonov/belaypin),
+   pinned to a release tag; GitHub names them `<caller job> / <job>`. The HA
+   compatibility matrix and `test-library-main` are extra jobs of the CI
+   caller. Enable **Require branches to be up to date before merging**.
+   Select the exact names from a recent run. Do not require
+   `test-library-main`; it is an early warning, not a check of the shipped
+   library pin.
    Code scanning uses the CodeQL advanced setup in
    `.github/workflows/codeql.yml` (Python and GitHub Actions on pushes to
    `main`, pull requests and weekly). Keep **Settings → Code security →

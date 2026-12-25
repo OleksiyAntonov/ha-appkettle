@@ -13,7 +13,7 @@ dependencies = ["aioappkettle"]
 
 [dependency-groups]
 # Requirements traceability and versioning (published on PyPI).
-process = ["belaypin==0.1.2"]
+process = ["belaypin==0.2.1"]
 test = [
   "pytest-cov==7.1.0",
   "pytest-homeassistant==2026.12.2",

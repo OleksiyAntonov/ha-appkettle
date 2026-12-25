@@ -20,7 +20,7 @@ same lockfile and install the same pin. Only the non-blocking
 
 ```bash
 make setup   # uv sync --python 3.14
-make check   # ruff, markdownlint, mypy, reuse, pytest with coverage, docs
+make check   # ruff, markdownlint, cspell, mypy, reuse, pytest, ZIP, docs
 make docs-serve  # documentation preview at http://127.0.0.1:8000
 ```
 

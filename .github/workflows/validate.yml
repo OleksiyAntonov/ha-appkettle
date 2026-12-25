@@ -14,15 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  hassfest:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: home-assistant/actions/hassfest@2026.11.0
-
-  hacs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: hacs/action@22.5.0
-        with:
-          category: integration
+  validate:
+    uses: OleksiyAntonov/belaypin/.github/workflows/reusable-ha-validate.yml@v0.2.1
+    with:
+      category: integration
+      hassfest: true

@@ -18,7 +18,7 @@ Local-only Home Assistant integration for the AppKettle Wi-Fi kettle.
 | `docs/requirements/` | Requirements, one document per type (overview in `index.md`). |
 | `docs/design.md`, `docs/diagrams/` | Architecture and detailed design. |
 | `docs/conf.py`, `docs/index.md` | Sphinx documentation site (MyST Markdown). |
-| `.github/workflows/` | CI (incl. HA version matrix), validation (hassfest, HACS), docs (GitHub Pages) and release. |
+| `.github/workflows/` | Callers of the belaypin reusable workflows: CI (including docs, plus the HA version matrix and library-main jobs), hassfest/HACS validation, CodeQL and release. |
 
 ## Commands
 
@@ -30,9 +30,11 @@ Use `uv` with Python 3.14.2+. `make check` must pass before you finish:
   published PyPI artifact; only `test-library-main` may override it, in its
   own non-blocking job. Workflows set `UV_NO_SYNC=1`.
 - `make lint` / `make format` — ruff
+- `make spell` — cspell on every tracked text file
 - `make typecheck` — strict mypy
 - `make reuse` — SPDX/REUSE compliance
 - `make test` — pytest with coverage (minimum 95 %)
+- `make build` — `dist/appkettle.zip` for HACS releases
 - `make docs` — Sphinx site with warnings as errors; `make docs-serve`
   previews it
 - `make dev-bundle` — test-only `dist/appkettle-dev.zip` with the library
