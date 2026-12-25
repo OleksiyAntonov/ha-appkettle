@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 
@@ -15,44 +15,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Test the same locked PyPI distribution that Home Assistant installs.
-# Keep uv run from changing dependencies installed by make ci-deps.
-env:
-  UV_NO_SYNC: "1"
-
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: "3.14"
-      - run: make ci-deps
-      - run: uv run ruff check --output-format=github .
-      - run: uv run ruff format --check .
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: "24"
-      - run: make markdownlint
-      - run: uv run mypy
-      - run: uv run reuse lint
-      - run: uv run belaypin trace --check
-      - run: uv run belaypin version check
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: "3.14"
-      - run: make ci-deps
-      - run: uv run pytest --cov --cov-report=term --cov-report=xml
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: coverage
-          path: coverage.xml
+  # Runs the Makefile contract: lint, test, build and documentation.
+  ci:
+    uses: OleksiyAntonov/belaypin/.github/workflows/reusable-ci.yml@v0.2.1
+    with:
+      coverage: coverage.xml
 
   # Older HA releases (NFR-CMP-001): the minimum in hacs.json and the last
   # release before the built-in Marketplace, tested with the legacy package.
@@ -60,6 +28,8 @@ jobs:
   # unpinned transitive dependencies cannot drift past what HA ships.
   test-ha-compat:
     runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -88,6 +58,8 @@ jobs:
   test-library-main:
     runs-on: ubuntu-latest
     continue-on-error: true
+    env:
+      UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
@@ -102,14 +74,3 @@ jobs:
           persist-credentials: false
       - run: uv pip install ./.library-main
       - run: uv run pytest tests/components
-
-  build:
-    needs: [lint, test, test-ha-compat]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - run: make zip
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: dist
-          path: dist/

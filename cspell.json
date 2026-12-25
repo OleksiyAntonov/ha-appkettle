@@ -1,7 +1,11 @@
 {
   "version": "0.2",
   "language": "en-GB,en",
+  "import": [
+    "@cspell/dict-de-de/cspell-ext.json"
+  ],
   "ignorePaths": [
+    ".git/**",
     ".venv/**",
     "docs/_build/**",
     "htmlcov/**",
@@ -11,6 +15,7 @@
     ".pytest_cache/**",
     "*.svg",
     "LICENSE",
+    "LICENSES/**",
     ".cspell/**"
   ],
   "dictionaryDefinitions": [
@@ -23,6 +28,7 @@
   "overrides": [
     {
       "filename": "**/translations/de.json",
+      "language": "en,de-DE",
       "dictionaries": [
         "german-ui"
       ]
@@ -57,8 +63,10 @@
     "awesomeversion",
     "beautifulsoup",
     "belaypin",
+    "BINDTODEVICE",
     "boto",
     "botocore",
+    "BSSID",
     "btsocket",
     "bysource",
     "caplog",
@@ -107,13 +115,16 @@
     "idna",
     "ifaddr",
     "iFavine",
+    "IHDR",
     "imei",
     "iniconfig",
+    "IPPROTO",
     "isort",
     "jingxuncloud",
     "jmespath",
     "josepy",
     "jsfetch",
+    "Küche",
     "libdispatch",
     "librt",
     "Markierung",
@@ -127,6 +138,8 @@
     "multidict",
     "mypy",
     "nabucasa",
+    "nametoindex",
+    "netinet",
     "nicht",
     "noqa",
     "noreply",
@@ -141,6 +154,7 @@
     "propcache",
     "Protokollaufzeichnung",
     "psutil",
+    "Punkt",
     "pycache",
     "pycares",
     "pycognito",
@@ -197,6 +211,7 @@
     "venv",
     "Verif",
     "viewcode",
+    "WCAG",
     "webrtc",
     "websession",
     "winrt",
