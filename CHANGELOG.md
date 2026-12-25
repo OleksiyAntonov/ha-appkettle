@@ -15,6 +15,8 @@ and both components use independent
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
 ### Added
 
 - `make traceability` exports the stakeholder needs and requirements as
