@@ -15,6 +15,8 @@ and both components use independent
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-27
+
 ### Fixed
 
 - Require `aioappkettle` 0.4.2: a late status reply no longer stops the
@@ -23,8 +25,8 @@ and both components use independent
 
 ### Changed
 
-- Build and release with belaypin 0.3.0; `make audit` checks the GitHub
-  repository settings read-only. The integration itself is unchanged.
+- Build and release with belaypin 0.4.0; `make audit` checks the Makefile
+  targets and the GitHub repository settings read-only.
 - The Makefile follows the belaypin target names and order:
   `make version-major`, `version-minor` and `version-patch` replace the
   `version-integration-*` targets.
