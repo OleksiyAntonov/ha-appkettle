@@ -15,6 +15,12 @@ and both components use independent
 
 ## [Unreleased]
 
+### Fixed
+
+- Require `aioappkettle` 0.4.2: a late status reply no longer stops the
+  silence probe for the rest of the session, and opening a persistent
+  session has its own 20-second handshake timeout.
+
 ### Changed
 
 - Build and release with belaypin 0.3.0; `make audit` checks the GitHub
