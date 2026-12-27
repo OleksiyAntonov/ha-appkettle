@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14.2"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -36,11 +36,11 @@ wheels = [
 
 [[package]]
 name = "aioappkettle"
-version = "0.4.1"
+version = "0.4.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/72/36/b5bc97e9e8abbd45fa854025bb7f89ce803d409bdaf49f891194a88a314f/aioappkettle-0.4.1.tar.gz", hash = "sha256:95f6a10192630e087eef0b4d85ae82b1d296033542ed30894ca195324da94bce", size = 59651, upload-time = "2026-12-21T16:14:01.936Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/3c/5a1db0770795a1eb80ddaec806a59ecefa48a641a50784e32bbd378614b5/aioappkettle-0.4.2.tar.gz", hash = "sha256:296532a8055cdb2d342e32a5d140fc1a0f566b9ee387b2ee6dc81520fdca99d6", size = 59703, upload-time = "2026-12-27T14:27:35.44Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/80/ac6e4cd229c2080a54287d657eb181cd0915d49d7444806f910bfc25dc1b/aioappkettle-0.4.1-py3-none-any.whl", hash = "sha256:44e3b5a547073621c303d355d19ecd5df63762eb80b8aa5e54e6105d3860f019", size = 39362, upload-time = "2026-12-21T16:14:00.727Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/b9/b047c25fabb5a3462f8328a9137fc8d7fdcf2717152e463e3e1b2bf89aec/aioappkettle-0.4.2-py3-none-any.whl", hash = "sha256:826d8754b4599f79fb1a78f4422e2bf94b8468794b68b9568ebbe17086ff98a8", size = 40472, upload-time = "2026-12-27T14:27:34.507Z" },
 ]
 
 [[package]]
@@ -532,11 +532,11 @@ wheels = [
 
 [[package]]
 name = "belaypin"
-version = "0.2.1"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8a/30/f1125689f03e8d12c94beb239356c1a5a19a0ec2ce49a7db57a8dddcd885/belaypin-0.2.1.tar.gz", hash = "sha256:f5b7763fabc272459c240df368b6c85e6df630fc970a7f9db519c4e09aff4bd8", size = 19794, upload-time = "2026-12-25T18:51:13.459Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/22/adc778b64d938afb9dcfb00db5da8a2ec6d9f4bb79534c91a7faeee97b3f/belaypin-0.3.0.tar.gz", hash = "sha256:cde799a97b09c256b7430926c7c0c1098056351b16983028db6da3394042b77b", size = 22307, upload-time = "2026-12-25T21:20:19.253Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/dc/f533f81a8c0c86ad25be92877be860eeffa32a46e1062530208892f65832/belaypin-0.2.1-py3-none-any.whl", hash = "sha256:9e15230ad4652fe7edca4c040d46b3c7e55d1ad89181d4c98a865b76865a4b4f", size = 22975, upload-time = "2026-12-25T18:51:12.408Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/fd/bc1d83dbf80a8186fa2754d67b747b56b000e04c5ef3a5ce17ee66964173/belaypin-0.3.0-py3-none-any.whl", hash = "sha256:a1b8e0fbbb9fdeeeb7fc7bee915c2a9a8e0ce4d5cacd9f0c700c64659851a395", size = 25709, upload-time = "2026-12-25T21:20:18.196Z" },
 ]
 
 [[package]]
@@ -1282,7 +1282,7 @@ requires-dist = [{ name = "aioappkettle" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "belaypin", specifier = "==0.2.1" },
+    { name = "belaypin", specifier = "==0.3.0" },
     { name = "furo", specifier = "==2025.12.19" },
     { name = "mypy", specifier = "==2.5.0" },
     { name = "myst-parser", specifier = "==5.2.1" },
@@ -1306,7 +1306,7 @@ lint = [
     { name = "reuse", specifier = "==6.3.0" },
     { name = "ruff", specifier = "==0.17.8" },
 ]
-process = [{ name = "belaypin", specifier = "==0.2.1" }]
+process = [{ name = "belaypin", specifier = "==0.3.0" }]
 test = [
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "pytest-homeassistant", specifier = "==2026.12.3" },

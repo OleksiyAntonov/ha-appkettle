@@ -12,7 +12,7 @@ MANIFEST := custom_components/appkettle/manifest.json
 AIOAPPKETTLE_PIN := $(shell grep -o '"aioappkettle==[^"]*"' $(MANIFEST) | tr -d '"' | cut -d= -f3)
 CI_GROUPS ?= --all-groups
 
-.PHONY: help setup markdownlint spell ci-deps lint format typecheck reuse test build traceability traceability-check docs docs-serve check dev-bundle clean \
+.PHONY: help setup markdownlint spell ci-deps lint format typecheck reuse test build traceability traceability-check audit docs docs-serve check dev-bundle clean \
 	version-show version-check version-pin version-bump \
 	version-integration-major version-integration-minor version-integration-patch
 
@@ -60,6 +60,9 @@ traceability: ## Regenerate the traceability matrix and the requirements manifes
 
 traceability-check: ## Fail if the traceability matrix is stale or inconsistent
 	$(UV) run belaypin trace --check
+
+audit: ## Check the GitHub repository settings (read-only, needs gh)
+	$(UV) run belaypin audit
 
 version-show: ## Show the integration version and the pinned and installed library versions
 	$(UV) run belaypin version show
