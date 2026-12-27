@@ -25,6 +25,9 @@ and both components use independent
 
 - Build and release with belaypin 0.3.0; `make audit` checks the GitHub
   repository settings read-only. The integration itself is unchanged.
+- The Makefile follows the belaypin target names and order:
+  `make version-major`, `version-minor` and `version-patch` replace the
+  `version-integration-*` targets.
 
 ## [0.3.0] - 2026-12-25
 

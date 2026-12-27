@@ -12,12 +12,11 @@ MANIFEST := custom_components/appkettle/manifest.json
 AIOAPPKETTLE_PIN := $(shell grep -o '"aioappkettle==[^"]*"' $(MANIFEST) | tr -d '"' | cut -d= -f3)
 CI_GROUPS ?= --all-groups
 
-.PHONY: help setup markdownlint spell ci-deps lint format typecheck reuse test build traceability traceability-check audit docs docs-serve check dev-bundle clean \
-	version-show version-check version-pin version-bump \
-	version-integration-major version-integration-minor version-integration-patch
+.PHONY: help setup ci-deps lint markdownlint spell format typecheck reuse test build dev-bundle traceability traceability-check audit docs docs-serve check clean \
+	version-show version-check version-pin version-bump version-major version-minor version-patch
 
 help: ## Show available targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-27s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-20s %s\n", $$1, $$2}'
 
 setup: ## Create the virtual environment with locked development dependencies from PyPI
 	$(UV) sync --python $(PY)
@@ -55,6 +54,16 @@ reuse: ## Check SPDX license headers (REUSE)
 test: ## Run tests with coverage
 	$(UV) run pytest --cov --cov-report=term --cov-report=xml
 
+build: ## Package the integration as dist/appkettle.zip for HACS releases
+	mkdir -p dist
+	rm -f dist/appkettle.zip
+	cd custom_components/appkettle && zip -qr ../../dist/appkettle.zip . -x '__pycache__/*'
+
+dev-bundle: ## Build dist/appkettle-dev.zip (integration with embedded library) for manual HA tests
+	$(UV) run --python $(PY) --with-editable "$(AIOAPPKETTLE_LOCAL)" python scripts/build_dev_bundle.py --output dist/dev-bundle
+	rm -f dist/appkettle-dev.zip
+	cd dist/dev-bundle && zip -qr ../appkettle-dev.zip custom_components
+
 traceability: ## Regenerate the traceability matrix and the requirements manifest
 	$(UV) run belaypin trace
 
@@ -77,13 +86,13 @@ version-bump: ## Bump the integration version: PART=major|minor|patch
 	@test -n "$(PART)" || { echo "usage: make version-bump PART=major|minor|patch"; exit 2; }
 	$(UV) run belaypin version bump $(PART)
 
-version-integration-major: ## Bump the integration MAJOR version (breaking change)
+version-major: ## Bump the integration MAJOR version (breaking change)
 	@$(MAKE) --no-print-directory version-bump PART=major
 
-version-integration-minor: ## Bump the integration MINOR version (new feature)
+version-minor: ## Bump the integration MINOR version (new feature)
 	@$(MAKE) --no-print-directory version-bump PART=minor
 
-version-integration-patch: ## Bump the integration PATCH version (bug fix)
+version-patch: ## Bump the integration PATCH version (bug fix)
 	@$(MAKE) --no-print-directory version-bump PART=patch
 
 docs: ## Build the documentation site (warnings are errors)
@@ -93,16 +102,6 @@ docs-serve: ## Serve the documentation with live reload on http://127.0.0.1:8000
 	$(UV) run sphinx-autobuild docs docs/_build/html
 
 check: lint markdownlint spell typecheck reuse test traceability-check version-check build docs ## Run every local quality gate
-
-build: ## Package the integration as dist/appkettle.zip for HACS releases
-	mkdir -p dist
-	rm -f dist/appkettle.zip
-	cd custom_components/appkettle && zip -qr ../../dist/appkettle.zip . -x '__pycache__/*'
-
-dev-bundle: ## Build dist/appkettle-dev.zip (integration with embedded library) for manual HA tests
-	$(UV) run --python $(PY) --with-editable "$(AIOAPPKETTLE_LOCAL)" python scripts/build_dev_bundle.py --output dist/dev-bundle
-	rm -f dist/appkettle-dev.zip
-	cd dist/dev-bundle && zip -qr ../appkettle-dev.zip custom_components
 
 clean: ## Remove build and cache artifacts
 	rm -rf dist build .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov docs/_build

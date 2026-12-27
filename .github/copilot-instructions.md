@@ -47,7 +47,7 @@ Use `uv` with Python 3.14.2+. `make check` must pass before you finish:
 - `make version-show` / `make version-check` — show or check the integration
   version and its library pin (the check is part of `make check` and CI)
 - `make version-pin` — set the manifest pin to the installed library version
-- `make version-integration-major|minor|patch` (or
+- `make version-major|minor|patch` (or
   `make version-bump PART=…`) — bump the integration version and release the
   changelog's Unreleased section
 
