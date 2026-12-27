@@ -57,7 +57,7 @@ section above it. Released sections are listed newest first.
 | `make version-show` | Print the integration version, its library pin and the installed library version |
 | `make version-check` | Fail on an invalid version, a pin different from the installed library, or a changelog whose newest released section differs from the current version |
 | `make version-pin` | Set the manifest pin to the installed library version |
-| `make version-integration-major`, `-minor`, `-patch` | Bump the integration and release the changelog |
+| `make version-major`, `version-minor`, `version-patch` | Bump the integration and release the changelog |
 | `make version-bump PART=major\|minor\|patch` | Parameterised form of the bump targets |
 
 `make version-check` is part of `make check` and CI. A bump refuses to run
@@ -73,7 +73,7 @@ uv lock --upgrade-package aioappkettle==X.Y.Z
 uv sync
 make version-pin
 make traceability
-make version-integration-patch
+make version-patch
 make check
 ```
 
