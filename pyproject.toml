@@ -13,7 +13,7 @@ dependencies = ["aioappkettle"]
 
 [dependency-groups]
 # Requirements traceability and versioning (published on PyPI).
-process = ["belaypin==0.3.0"]
+process = ["belaypin==0.4.0"]
 test = [
   "pytest-cov==7.1.0",
   "pytest-homeassistant==2026.12.3",
@@ -160,6 +160,7 @@ needs = true
 [tool.belaypin.audit]
 repository = "OleksiyAntonov/ha-appkettle"
 reviewer = "OleksiyAntonov"
+extra-make-targets = ["version-pin", "dev-bundle"]
 
 [tool.belaypin.version]
 name = "appkettle"
