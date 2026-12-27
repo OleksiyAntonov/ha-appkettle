@@ -19,9 +19,9 @@ and both components use independent
 
 ### Fixed
 
-- Require `aioappkettle` 0.4.2: a late status reply no longer stops the
-  silence probe for the rest of the session, and opening a persistent
-  session has its own 20-second handshake timeout.
+- Require `aioappkettle` 0.4.3 (with the 0.4.2 fixes): a late status reply
+  no longer stops the silence probe for the rest of the session, and opening
+  a persistent session has its own 20-second handshake timeout.
 
 ### Changed
 
